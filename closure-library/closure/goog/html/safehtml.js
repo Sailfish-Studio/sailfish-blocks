@@ -203,7 +203,7 @@ goog.html.SafeHtml.unwrap = function(safeHtml) {
  * or might already be SafeHtml (as SafeHtml is a goog.string.TypedString).
  * @private
  * @typedef {string|number|boolean|!goog.string.TypedString|
- *           !goog.i18n.bidi.DirectionalString}
+ *           !goog.i18n.bidi.DirectionalString} TextOrHtml_
  */
 goog.html.SafeHtml.TextOrHtml_;
 
@@ -334,7 +334,7 @@ goog.html.SafeHtml.NOT_ALLOWED_TAG_NAMES_ = goog.object.createSet(
 
 /**
  * @typedef {string|number|goog.string.TypedString|
- *     goog.html.SafeStyle.PropertyMap|undefined}
+ *     goog.html.SafeStyle.PropertyMap|undefined} AttributeValue
  */
 goog.html.SafeHtml.AttributeValue;
 

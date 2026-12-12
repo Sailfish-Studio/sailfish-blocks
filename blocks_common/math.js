@@ -23,10 +23,10 @@
  * @author q.neutron@gmail.com (Quynh Neutron)
  */
 
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
-import '../core/constants.js';
+import '../core/constants.ts';
 
 Blockly.Blocks.math = Blockly.Blocks.math || {};
 

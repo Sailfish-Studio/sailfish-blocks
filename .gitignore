@@ -13,3 +13,6 @@ npm-*
 /nbproject/private/
 
 /dist
+
+# Test artifacts
+/tests/browser/screenshot.png

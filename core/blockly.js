@@ -29,7 +29,7 @@
  **/
 
 import goog from '../closure-library/closure/goog/base.js';
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 // The renderer (block_render_svg_vertical.js or block_render_svg_horizontal.js) is imported by the entry point.
 import './dropdowndiv.js';
 import './events.js';
@@ -56,7 +56,7 @@ import './toolbox.js';
 import './touch.js';
 import './widgetdiv.js';
 import './workspace_svg.js';
-import './constants.js';
+import './constants.ts';
 import './inject.js';
 import './utils.js';
 import '../closure-library/closure/goog/color/color.js';

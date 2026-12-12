@@ -24,7 +24,7 @@
  */
 
 import goog from '../closure-library/closure/goog/base.js';
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './blocks.js';
 import './colours.js';
 import './comment.js';
@@ -1682,7 +1682,7 @@ Blockly.Block.prototype.setCommentText = function(text) {
  * Set this block's output shape.
  * e.g., null, OUTPUT_SHAPE_HEXAGONAL, OUTPUT_SHAPE_ROUND, OUTPUT_SHAPE_SQUARE.
  * @param {?number} outputShape Value representing output shape
- *     (see constants.js).
+ *     (see constants.ts).
  */
 Blockly.Block.prototype.setOutputShape = function(outputShape) {
   this.outputShape_ = outputShape;
@@ -1690,7 +1690,7 @@ Blockly.Block.prototype.setOutputShape = function(outputShape) {
 
 /**
  * Get this block's output shape.
- * @return {?number} Value representing output shape (see constants.js).
+ * @return {?number} Value representing output shape (see constants.ts).
  */
 Blockly.Block.prototype.getOutputShape = function() {
   return this.outputShape_;
@@ -1698,7 +1698,7 @@ Blockly.Block.prototype.getOutputShape = function() {
 
 /**
  * Set this block's category (for styling purposes)
- * @param {?string} category The block's category (see constants.js).
+ * @param {?string} category The block's category (see constants.ts).
  */
 Blockly.Block.prototype.setCategory = function(category) {
   this.category_ = category;
@@ -1706,7 +1706,7 @@ Blockly.Block.prototype.setCategory = function(category) {
 
 /**
  * Get this block's category (for styling purposes)
- * @return {?string} category The block's category (see constants.js).
+ * @return {?string} category The block's category (see constants.ts).
  */
 Blockly.Block.prototype.getCategory = function() {
   return this.category_;

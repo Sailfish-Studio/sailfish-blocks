@@ -23,7 +23,7 @@
  * @author fenichel@google.com (Rachel Fenichel)
  */
 
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 
 Blockly.constants = Blockly.constants || {};
 
@@ -206,11 +206,12 @@ Blockly.DRAG_FREE = 2;
  * Lookup table for determining the opposite type of a connection.
  * @const
  */
-Blockly.OPPOSITE_TYPE = [];
-Blockly.OPPOSITE_TYPE[Blockly.INPUT_VALUE] = Blockly.OUTPUT_VALUE;
-Blockly.OPPOSITE_TYPE[Blockly.OUTPUT_VALUE] = Blockly.INPUT_VALUE;
-Blockly.OPPOSITE_TYPE[Blockly.NEXT_STATEMENT] = Blockly.PREVIOUS_STATEMENT;
-Blockly.OPPOSITE_TYPE[Blockly.PREVIOUS_STATEMENT] = Blockly.NEXT_STATEMENT;
+const oppositeType: unknown[] = [];
+Blockly.OPPOSITE_TYPE = oppositeType;
+oppositeType[Blockly.INPUT_VALUE as number] = Blockly.OUTPUT_VALUE;
+oppositeType[Blockly.OUTPUT_VALUE as number] = Blockly.INPUT_VALUE;
+oppositeType[Blockly.NEXT_STATEMENT as number] = Blockly.PREVIOUS_STATEMENT;
+oppositeType[Blockly.PREVIOUS_STATEMENT as number] = Blockly.NEXT_STATEMENT;
 
 /**
  * ENUM for toolbox and flyout at top of screen.

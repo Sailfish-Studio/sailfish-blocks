@@ -24,7 +24,7 @@
  */
 
 import goog from '../closure-library/closure/goog/base.js';
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './ui_events.js';
 import './flyout_horizontal.js';
 import './touch.js';

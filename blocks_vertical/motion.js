@@ -18,10 +18,10 @@
  * limitations under the License.
  */
 
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
-import '../core/constants.js';
+import '../core/constants.ts';
 import './vertical_extensions.js';
 
 Blockly.Blocks.motion = Blockly.Blocks.motion || {};
@@ -57,7 +57,7 @@ Blockly.Blocks['motion_turnright'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "rotate-right.svg",
+          "src": this.workspace.options.pathToMedia + "rotate-right.svg",
           "width": 24,
           "height": 24
         },
@@ -83,7 +83,7 @@ Blockly.Blocks['motion_turnleft'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "rotate-left.svg",
+          "src": this.workspace.options.pathToMedia + "rotate-left.svg",
           "width": 24,
           "height": 24
         },

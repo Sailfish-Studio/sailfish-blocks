@@ -24,7 +24,7 @@
  * @author fraser@google.com (Neil Fraser)
  */
 
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './events.js';
 import '../closure-library/closure/goog/array/array.js';
 import '../closure-library/closure/goog/math/coordinate.js';

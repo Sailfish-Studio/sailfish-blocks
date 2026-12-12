@@ -24,10 +24,10 @@
  */
 
 import goog from '../closure-library/closure/goog/base.js';
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './colours.js';
 import './connection_db.js';
-import './constants.js';
+import './constants.ts';
 import './data_category.js';
 import './dropdowndiv.js';
 import './block_events.js';

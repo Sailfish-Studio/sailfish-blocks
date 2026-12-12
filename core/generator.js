@@ -25,7 +25,7 @@
  */
 
 import goog from '../closure-library/closure/goog/base.js';
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './block.js';
 import '../closure-library/closure/goog/asserts/asserts.js';
 

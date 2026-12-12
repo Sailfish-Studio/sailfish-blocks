@@ -23,9 +23,9 @@
  * @author fraser@google.com (Neil Fraser)
  */
 
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/blocks.js';
-import '../core/constants.js';
+import '../core/constants.ts';
 
 Blockly.Blocks.colour = Blockly.Blocks.colour || {};
 

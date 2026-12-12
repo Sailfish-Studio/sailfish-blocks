@@ -18,10 +18,10 @@
  * limitations under the License.
  */
 
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
-import '../core/constants.js';
+import '../core/constants.ts';
 import './vertical_extensions.js';
 
 Blockly.Blocks.event = Blockly.Blocks.event || {};
@@ -81,7 +81,7 @@ Blockly.Blocks['event_whenflagclicked'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "green-flag.svg",
+          "src": this.workspace.options.pathToMedia + "green-flag.svg",
           "width": 24,
           "height": 24,
           "alt": "flag"

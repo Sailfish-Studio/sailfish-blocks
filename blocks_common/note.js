@@ -23,10 +23,10 @@
  * @author ericr@media.mit.edu (Eric Rosenbaum)
  */
 
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
-import '../core/constants.js';
+import '../core/constants.ts';
 
 Blockly.Blocks.note = Blockly.Blocks.note || {};
 

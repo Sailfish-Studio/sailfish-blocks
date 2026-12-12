@@ -2319,8 +2319,7 @@ goog.defineClass = function(superClass, def) {
 /**
  * @typedef {{
  *   constructor: (!Function|undefined),
- *   statics: (Object|undefined|function(Function):void)
- * }}
+ *   statics: (Object|undefined|Function}} ClassDescriptor
  */
 goog.defineClass.ClassDescriptor;
 

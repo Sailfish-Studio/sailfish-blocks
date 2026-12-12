@@ -28,7 +28,7 @@
  * Msg gets populated in the message files.
  */
 
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './msg.js';
 
 Blockly.ScratchMsgs = Blockly.ScratchMsgs || {};

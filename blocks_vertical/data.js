@@ -18,10 +18,10 @@
  * limitations under the License.
  */
 
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
-import '../core/constants.js';
+import '../core/constants.ts';
 import './vertical_extensions.js';
 
 Blockly.Blocks.data = Blockly.Blocks.data || {};

@@ -1,0 +1,40 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "import"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      {
+        "args": "after-used",
+        "varsIgnorePattern": "^_",
+        "argsIgnorePattern": "^_",
+        "caughtErrors": "none"
+      }
+    ],
+    "curly": [
+      "error",
+      "multi-line"
+    ],
+    "no-use-before-define": "error",
+    "no-cond-assign": "off",
+    "no-redeclare": "off",
+    "no-constant-condition": "off",
+    "no-prototype-builtins": "off",
+    "no-useless-assignment": "off",
+    "import/no-unassigned-import": "off",
+    "no-underscore-dangle": "off"
+  },
+  "ignorePatterns": [
+    "closure-library/**",
+    "dist/**",
+    "**/*.js",
+    "tests/run_tests.mjs"
+  ]
+}

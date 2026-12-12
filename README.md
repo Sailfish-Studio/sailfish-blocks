@@ -1,52 +1,53 @@
-# TurboWarp/scratch-blocks
+# @sailfish/blocks
 
-## Playgrounds
+Block definitions and the Blockly rendering core used by
+[Sailfish Studio](https://github.com/Sailfish-Studio). This is a fork of
+Scratch Blocks / Blockly, maintained as part of the Sailfish Studio monorepo
+family.
 
-The most useful one is https://turbowarp.github.io/scratch-blocks/tests/vertical_playground_compressed.html
+## Usage
 
-There's some more listed on https://turbowarp.github.io/scratch-blocks/
+The package publishes TypeScript source; consumers (for example
+`@sailfish/gui`) import it directly through Vite:
 
-## Local development
+```ts
+import ScratchBlocks from '@sailfish/blocks';
 
-Previously, building this repository required a crazy combination of Java + Node.js + Python with Google Closure. This is no longer the case. It's just a normal web frontend codebase with Node.js.
-
-Install dependencies:
-
-```sh
-npm ci
+const workspace = ScratchBlocks.inject('blocklyDiv', {
+    media: '/static/blocks-media/default/'
+});
 ```
 
+The horizontal block grammar is available from the `@sailfish/blocks/horizontal`
+subpath.
 
-Start the development server:
+## Media
+
+`media/` contains the SVG icons, images, cursors and sound effects that the
+renderer loads at runtime. They are served by the consumer; `@sailfish/gui`
+exports them under `/static/blocks-media/<theme>/` (see its `blocks-media` Vite
+plugin). `pathToMedia` / the `media` inject option must therefore end with a
+slash, e.g. `/static/blocks-media/default/`.
+
+## Development
 
 ```sh
-npm start
+bun install
+bun run typecheck   # tsc --noEmit (strict)
+bun run test        # vitest unit tests + Playwright browser smoke test
+bun run lint        # oxlint
+bun run build       # dist/vertical.js IIFE bundle used by the playgrounds
 ```
 
-Then open http://localhost:8102/tests/vertical_playground.html.
+The Playwright test loads the built IIFE bundle in Chromium, injects a
+workspace through the real `Blockly.inject` path and checks that blocks render,
+including their SVG `<image>` fields and the media files they reference.
 
-You can also symlink this repo into your scratch-gui's node_modules.
+`tests/jsunit/` and `tests/e2e/` still contain the legacy Scratch Blocks
+browser tests that were driven by mocha; they are kept for reference while they
+are migrated to the new harness. `closure-library/` is a vendored third-party
+dependency.
 
-<!--
-#### Scratch Blocks is a library for building creative computing interfaces.
-[![CircleCI](https://dl.circleci.com/status-badge/img/gh/LLK/scratch-blocks/tree/develop.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/LLK/scratch-blocks/tree/develop)
+## License
 
-![](https://cloud.githubusercontent.com/assets/747641/15227351/c37c09da-1854-11e6-8dc7-9a298f2b1f01.jpg)
-
-<!--
-## Introduction
-Scratch Blocks is a fork of Google's [Blockly](https://github.com/google/blockly) project that provides a design specification and codebase for building creative computing interfaces. Together with the [Scratch Virtual Machine (VM)](https://github.com/LLK/scratch-vm) this codebase allows for the rapid design and development of visual programming interfaces. Unlike [Blockly](https://github.com/google/blockly), Scratch Blocks does not use [code generators](https://developers.google.com/blockly/guides/configure/web/code-generators), but rather leverages the [Scratch Virtual Machine](https://github.com/LLK/scratch-vm) to create highly dynamic, interactive programming environments.
-
-*This project is in active development and should be considered a "developer preview" at this time.*
-
-## Two Types of Blocks
-![](https://cloud.githubusercontent.com/assets/747641/15255731/dad4d028-190b-11e6-9c16-8df7445adc96.png)
-
-Scratch Blocks brings together two different programming "grammars" that the Scratch Team has designed and continued to refine over the past decade. The standard [Scratch](https://scratch.mit.edu) grammar uses blocks that snap together vertically, much like LEGO bricks. For our [ScratchJr](https://scratchjr.org) software, intended for younger children, we developed blocks that are labelled with icons rather than words, and snap together horizontally rather than vertically. We have found that the horizontal grammar is not only friendlier for beginning programmers but also better suited for devices with small screens.
-
-## Documentation
-The "getting started" guide including [FAQ](https://scratch.mit.edu/developers#faq) and [design documentation](https://github.com/LLK/scratch-blocks/wiki/Design) can be found in the [wiki](https://github.com/LLK/scratch-blocks/wiki).
-
-## Donate
-We provide [Scratch](https://scratch.mit.edu) free of charge, and want to keep it that way! Please consider making a [donation](https://secure.donationpay.org/scratchfoundation/) to support our continued engineering, design, community, and resource development efforts. Donations of any size are appreciated. Thank you!
--->
+GPL-3.0. See [LICENSE](LICENSE).

@@ -34,7 +34,7 @@
  **/
 
 import goog from '../closure-library/closure/goog/base.js';
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import '../closure-library/closure/goog/dom/dom.js';
 import '../closure-library/closure/goog/dom/tagname.js';
 

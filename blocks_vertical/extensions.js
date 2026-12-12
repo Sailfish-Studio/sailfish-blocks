@@ -18,10 +18,10 @@
  * limitations under the License.
  */
 
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
-import '../core/constants.js';
+import '../core/constants.ts';
 import './vertical_extensions.js';
 
 Blockly.Blocks.extensions = Blockly.Blocks.extensions || {};
@@ -36,7 +36,7 @@ Blockly.Blocks['extension_pen_down'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "extensions/pen-block-icon.svg",
+          "src": this.workspace.options.pathToMedia + "extensions/pen-block-icon.svg",
           "width": 40,
           "height": 40
         },
@@ -60,7 +60,7 @@ Blockly.Blocks['extension_music_drum'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "extensions/music-block-icon.svg",
+          "src": this.workspace.options.pathToMedia + "extensions/music-block-icon.svg",
           "width": 40,
           "height": 40
         },
@@ -88,7 +88,7 @@ Blockly.Blocks['extension_wedo_motor'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "extensions/wedo2-block-icon.svg",
+          "src": this.workspace.options.pathToMedia + "extensions/wedo2-block-icon.svg",
           "width": 40,
           "height": 40
         },
@@ -97,7 +97,7 @@ Blockly.Blocks['extension_wedo_motor'] = {
         },
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "rotate-right.svg",
+          "src": this.workspace.options.pathToMedia + "rotate-right.svg",
           "width": 24,
           "height": 24
         }
@@ -118,7 +118,7 @@ Blockly.Blocks['extension_wedo_hat'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "extensions/wedo2-block-icon.svg",
+          "src": this.workspace.options.pathToMedia + "extensions/wedo2-block-icon.svg",
           "width": 40,
           "height": 40
         },
@@ -142,7 +142,7 @@ Blockly.Blocks['extension_wedo_boolean'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "extensions/wedo2-block-icon.svg",
+          "src": this.workspace.options.pathToMedia + "extensions/wedo2-block-icon.svg",
           "width": 40,
           "height": 40
         },
@@ -166,7 +166,7 @@ Blockly.Blocks['extension_wedo_tilt_reporter'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "extensions/wedo2-block-icon.svg",
+          "src": this.workspace.options.pathToMedia + "extensions/wedo2-block-icon.svg",
           "width": 40,
           "height": 40
         },
@@ -218,7 +218,7 @@ Blockly.Blocks['extension_music_reporter'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "extensions/music-block-icon.svg",
+          "src": this.workspace.options.pathToMedia + "extensions/music-block-icon.svg",
           "width": 40,
           "height": 40
         },
@@ -242,7 +242,7 @@ Blockly.Blocks['extension_microbit_display'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "extensions/microbit-block-icon.svg",
+          "src": this.workspace.options.pathToMedia + "extensions/microbit-block-icon.svg",
           "width": 40,
           "height": 40
         },
@@ -270,7 +270,7 @@ Blockly.Blocks['extension_music_play_note'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "extensions/music-block-icon.svg",
+          "src": this.workspace.options.pathToMedia + "extensions/music-block-icon.svg",
           "width": 40,
           "height": 40
         },

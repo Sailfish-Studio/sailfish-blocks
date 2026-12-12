@@ -1,4 +1,4 @@
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/scratch_msgs.js';
 
 

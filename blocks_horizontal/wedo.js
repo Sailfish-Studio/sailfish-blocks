@@ -23,7 +23,7 @@
  * @author ascii@media.mit.edu <Andrew Sliwinski>
  */
 
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
 
@@ -38,23 +38,23 @@ Blockly.Blocks['dropdown_wedo_setcolor'] = {
     this.appendDummyInput()
         .appendField(new Blockly.FieldIconMenu(
             [
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/set-led_mystery.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/set-led_mystery.svg',
                 value: 'mystery', width: 48, height: 48, alt: 'Mystery'},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/set-led_yellow.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/set-led_yellow.svg',
                 value: 'yellow', width: 48, height: 48, alt: 'Yellow'},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/set-led_orange.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/set-led_orange.svg',
                 value: 'orange', width: 48, height: 48, alt: 'Orange'},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/set-led_coral.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/set-led_coral.svg',
                 value: 'coral', width: 48, height: 48, alt: 'Coral'},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/set-led_magenta.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/set-led_magenta.svg',
                 value: 'magenta', width: 48, height: 48, alt: 'Magenta'},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/set-led_purple.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/set-led_purple.svg',
                 value: 'purple', width: 48, height: 48, alt: 'Purple'},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/set-led_blue.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/set-led_blue.svg',
                 value: 'blue', width: 48, height: 48, alt: 'Blue'},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/set-led_green.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/set-led_green.svg',
                 value: 'green', width: 48, height: 48, alt: 'Green'},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/set-led_white.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/set-led_white.svg',
                 value: 'white', width: 48, height: 48, alt: 'White'}
             ]), 'CHOICE');
     this.setOutput(true);
@@ -78,7 +78,7 @@ Blockly.Blocks['wedo_setcolor'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "icons/set-led_blue.svg",
+          "src": this.workspace.options.pathToMedia + "icons/set-led_blue.svg",
           "width": 40,
           "height": 40,
           "alt": "Set LED Color"
@@ -112,7 +112,7 @@ Blockly.Blocks['wedo_motorclockwise'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "icons/wedo_motor-clockwise.svg",
+          "src": this.workspace.options.pathToMedia + "icons/wedo_motor-clockwise.svg",
           "width": 40,
           "height": 40,
           "alt": "Turn motor clockwise"
@@ -147,7 +147,7 @@ Blockly.Blocks['wedo_motorcounterclockwise'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "icons/wedo_motor-counterclockwise.svg",
+          "src": this.workspace.options.pathToMedia + "icons/wedo_motor-counterclockwise.svg",
           "width": 40,
           "height": 40,
           "alt": "Turn motor counter-clockwise"
@@ -179,11 +179,11 @@ Blockly.Blocks['dropdown_wedo_motorspeed'] = {
     this.appendDummyInput()
         .appendField(new Blockly.FieldIconMenu(
             [
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/wedo_motor-speed_slow.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/wedo_motor-speed_slow.svg',
                 value: 'slow', width: 48, height: 48, alt: 'Slow'},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/wedo_motor-speed_med.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/wedo_motor-speed_med.svg',
                 value: 'medium', width: 48, height: 48, alt: 'Medium'},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/wedo_motor-speed_fast.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/wedo_motor-speed_fast.svg',
                 value: 'fast', width: 48, height: 48, alt: 'Fast'}
             ]), 'CHOICE');
     this.setOutput(true);
@@ -207,7 +207,7 @@ Blockly.Blocks['wedo_motorspeed'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "icons/wedo_motor-speed_fast.svg",
+          "src": this.workspace.options.pathToMedia + "icons/wedo_motor-speed_fast.svg",
           "width": 40,
           "height": 40,
           "alt": "Motor Speed"
@@ -239,17 +239,17 @@ Blockly.Blocks['dropdown_wedo_whentilt'] = {
         .appendField(new Blockly.FieldIconMenu(
             [
               {type: 'placeholder', width: 48, height: 48},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/wedo_when-tilt-forward.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/wedo_when-tilt-forward.svg',
                 value: 'forward', width: 48, height: 48, alt: 'Tilt forward'},
               {type: 'placeholder', width: 48, height: 48},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/wedo_when-tilt-left.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/wedo_when-tilt-left.svg',
                 value: 'left', width: 48, height: 48, alt: 'Tilt left'},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/wedo_when-tilt.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/wedo_when-tilt.svg',
                 value: 'any', width: 48, height: 48, alt: 'Tilt any'},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/wedo_when-tilt-right.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/wedo_when-tilt-right.svg',
                 value: 'right', width: 48, height: 48, alt: 'Tilt right'},
               {type: 'placeholder', width: 48, height: 48},
-              {src: Blockly.mainWorkspace.options.pathToMedia + 'icons/wedo_when-tilt-backward.svg',
+              {src: this.workspace.options.pathToMedia + 'icons/wedo_when-tilt-backward.svg',
                 value: 'backward', width: 48, height: 48, alt: 'Tilt backward'}
             ]), 'CHOICE');
     this.setOutput(true);
@@ -273,7 +273,7 @@ Blockly.Blocks['wedo_whentilt'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "icons/wedo_when-tilt.svg",
+          "src": this.workspace.options.pathToMedia + "icons/wedo_when-tilt.svg",
           "width": 40,
           "height": 40,
           "alt": "When tilted"
@@ -306,7 +306,7 @@ Blockly.Blocks['wedo_whendistanceclose'] = {
       "args0": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "icons/wedo_when-distance_close.svg",
+          "src": this.workspace.options.pathToMedia + "icons/wedo_when-distance_close.svg",
           "width": 40,
           "height": 40,
           "alt": "When distance close"

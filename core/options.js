@@ -23,7 +23,7 @@
  * @author fenichel@google.com (Rachel Fenichel)
  */
 
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './colours.js';
 
 /**

@@ -26,7 +26,7 @@ goog.color = goog.color || {};
  * RGB color representation. An array containing three elements [r, g, b],
  * each an integer in [0, 255], representing the red, green, and blue components
  * of the color respectively.
- * @typedef {Array<number>}
+ * @typedef {Array<number>} Rgb
  */
 goog.color.Rgb;
 
@@ -36,7 +36,7 @@ goog.color.Rgb;
  * h (hue) must be an integer in [0, 360], cyclic.
  * s (saturation) must be a number in [0, 1].
  * v (value/brightness) must be an integer in [0, 255].
- * @typedef {Array<number>}
+ * @typedef {Array<number>} Hsv
  */
 goog.color.Hsv;
 
@@ -46,7 +46,7 @@ goog.color.Hsv;
  * h (hue) must be an integer in [0, 360], cyclic.
  * s (saturation) must be a number in [0, 1].
  * l (lightness) must be a number in [0, 1].
- * @typedef {Array<number>}
+ * @typedef {Array<number>} Hsl
  */
 goog.color.Hsl;
 

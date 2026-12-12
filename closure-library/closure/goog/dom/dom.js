@@ -2638,7 +2638,7 @@ goog.dom.DomHelper.prototype.getDocumentHeight = function() {
 
 /**
  * Typedef for use with goog.dom.createDom and goog.dom.append.
- * @typedef {Object|string|Array|NodeList}
+ * @typedef {Object|string|Array|NodeList} Appendable
  */
 goog.dom.Appendable;
 

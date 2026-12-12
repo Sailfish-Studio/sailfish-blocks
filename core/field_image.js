@@ -24,7 +24,7 @@
  */
 
 import goog from '../closure-library/closure/goog/base.js';
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './field.js';
 import '../closure-library/closure/goog/dom/dom.js';
 import '../closure-library/closure/goog/math/size.js';
@@ -150,9 +150,19 @@ Blockly.FieldImage.prototype.setValue = function(src) {
     // protocol instead.
     var mediaPrefix = 'media://';
     if (src.startsWith(mediaPrefix)) {
-      var pathToMedia = this.sourceBlock_.workspace.options.pathToMedia;
+      var workspace = (this.sourceBlock_ && this.sourceBlock_.workspace) ||
+          Blockly.mainWorkspace;
+      var pathToMedia = workspace && workspace.options &&
+          workspace.options.pathToMedia;
+      if (!pathToMedia) {
+        throw new Error('Cannot resolve media:// URL: no workspace media path');
+      }
       src = pathToMedia + src.substring(mediaPrefix.length);
     }
+    // SVG 2 replaced xlink:href with plain href. Set both so modern browsers
+    // (and DOM inspection) see a non-empty source while older engines keep
+    // working through the deprecated xlink attribute.
+    this.imageElement_.setAttribute('href', src || '');
     this.imageElement_.setAttributeNS('http://www.w3.org/1999/xlink',
         'xlink:href', src || '');
   }

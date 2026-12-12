@@ -1,25 +1,54 @@
 {
   "name": "@sailfish/blocks",
   "version": "0.1.0",
-  "description": "TurboWarp's fork of scratch-blocks",
+  "description": "Blockly-based block definitions and rendering core for Sailfish Studio",
   "author": "Sailfish Studio",
   "license": "GPL-3.0",
-  "main": "./vertical.js",
+  "type": "module",
+  "main": "./vertical.ts",
+  "module": "./vertical.ts",
+  "types": "./vertical.ts",
+  "exports": {
+    ".": {
+      "types": "./vertical.ts",
+      "import": "./vertical.ts"
+    },
+    "./horizontal": {
+      "types": "./horizontal.ts",
+      "import": "./horizontal.ts"
+    },
+    "./media/*": "./media/*"
+  },
+  "files": [
+    "core",
+    "blocks_common",
+    "blocks_vertical",
+    "blocks_horizontal",
+    "msg",
+    "closure-library",
+    "media",
+    "vertical.ts",
+    "horizontal.ts",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": true,
   "scripts": {
     "build": "vite build",
-    "test:unit": "node tests/run_tests.mjs",
-    "test:lint": "eslint .",
-    "test": "npm run test:unit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run && bun run test:browser",
+    "test:unit": "vitest run",
+    "test:browser": "bun run build && node tests/browser/run.mjs",
+    "lint": "oxlint"
   },
   "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "chai": "6.3.0",
-    "eslint": "10.16.0",
-    "globals": "17.14.0",
-    "mocha": "12.0.3",
-    "playwright": "1.65.1",
-    "vite": "^8.4.2"
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.2.0",
+    "oxlint": "^1.97.0",
+    "playwright": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   },
-  "packageManager": "bun@1.4.5",
-  "dependencies": {}
+  "packageManager": "bun@1.4.5"
 }

@@ -24,7 +24,7 @@
  */
 
 import goog from '../closure-library/closure/goog/base.js';
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './field_textinput.js';
 import './touch.js';
 import '../closure-library/closure/goog/math/math.js';

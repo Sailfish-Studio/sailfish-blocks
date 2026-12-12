@@ -24,7 +24,7 @@
  */
 
 import goog from '../closure-library/closure/goog/base.js';
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './workspace_comment_svg.js';
 
 Blockly.WorkspaceCommentSvg.render = Blockly.WorkspaceCommentSvg.render || {};

@@ -36,7 +36,7 @@ goog.events = goog.events || {};
  * goog.events.Event. Objects are treated as an extension of a new
  * goog.events.Event with the type property of the object being used as the type
  * of the Event.
- * @typedef {string|Object|goog.events.Event|goog.events.EventId}
+ * @typedef {string|Object|goog.events.Event|goog.events.EventId} EventLike
  */
 goog.events.EventLike;
 

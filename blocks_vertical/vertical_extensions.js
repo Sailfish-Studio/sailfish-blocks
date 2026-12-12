@@ -26,9 +26,9 @@
  * @author fenichel@google.com (Rachel Fenichel)
  */
 
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/colours.js';
-import '../core/constants.js';
+import '../core/constants.ts';
 
 Blockly.ScratchBlocks = Blockly.ScratchBlocks || {};
 Blockly.ScratchBlocks.VerticalExtensions = Blockly.ScratchBlocks.VerticalExtensions || {};

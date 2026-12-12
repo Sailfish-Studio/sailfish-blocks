@@ -23,10 +23,10 @@
  */
 
 import goog from '../closure-library/closure/goog/base.js';
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
-import '../core/constants.js';
+import '../core/constants.ts';
 import './vertical_extensions.js';
 
 Blockly.ScratchBlocks = Blockly.ScratchBlocks || {};
@@ -718,7 +718,7 @@ Blockly.ScratchBlocks.ProcedureUtils.setWarp = function(warp) {
 
 /**
  * @this {BlockSvg}
- * @returns {number} Value of the return_ property. See enum in constants.js
+ * @returns {number} Value of the return_ property. See enum in constants.ts
  */
 Blockly.ScratchBlocks.ProcedureUtils.getReturn = function() {
   return this.return_;

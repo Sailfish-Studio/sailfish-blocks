@@ -46,8 +46,8 @@ goog.fs.url.revokeObjectUrl = function(url) {
 
 
 /**
- * @typedef {{createObjectURL: (function(!Blob): string),
- *            revokeObjectURL: function(string): void}}
+ * @typedef {{createObjectURL: (Function,
+ *            revokeObjectURL: Function}} UrlObject_
  */
 goog.fs.url.UrlObject_;
 

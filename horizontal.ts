@@ -2,7 +2,7 @@
  * @fileoverview Entry point for horizontal blocks.
  */
 
-import Blockly from './core/blockly_namespace.js';
+import Blockly from './core/blockly_namespace.ts';
 import './closure-library/closure/goog/base.js';
 import './core/block.js';
 import './core/block_animations.js';
@@ -20,7 +20,7 @@ import './core/comment.js';
 import './core/comment_events.js';
 import './core/connection.js';
 import './core/connection_db.js';
-import './core/constants.js';
+import './core/constants.ts';
 import './core/contextmenu.js';
 import './core/css.js';
 import './core/data_category.js';
@@ -102,12 +102,12 @@ import './blocks_common/matrix.js';
 import './blocks_common/note.js';
 import './blocks_common/text.js';
 import './blocks_horizontal/control.js';
-import './blocks_horizontal/default_toolbox.js';
+import './blocks_horizontal/default_toolbox.ts';
 import './blocks_horizontal/event.js';
 import './blocks_horizontal/wedo.js';
-import './msg/messages.js';
-import './msg/scratch_msgs.js';
+import './msg/messages.ts';
+import './msg/scratch_msgs.ts';
 
-window.Blockly = Blockly;
+Object.assign(window, {Blockly});
 
 export default Blockly;

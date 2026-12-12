@@ -393,7 +393,7 @@ goog.events.PointerTouchFallbackEventType = {
  *     MOUSEOUT:string,
  *     MOUSEENTER:string,
  *     MOUSELEAVE: string,
- * }}
+ * }} MouseEvents
  */
 goog.events.MouseEvents;
 

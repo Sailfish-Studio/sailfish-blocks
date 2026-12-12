@@ -28,7 +28,7 @@
  * @namespace
  **/
 
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 
 Blockly.scratchBlocksUtils = Blockly.scratchBlocksUtils || {};
 

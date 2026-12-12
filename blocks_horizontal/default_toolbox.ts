@@ -18,7 +18,7 @@
  * limitations under the License.
  */
 
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/blocks.js';
 
 /**

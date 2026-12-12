@@ -29,7 +29,7 @@
  **/
 
 import goog from '../closure-library/closure/goog/base.js';
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 
 Blockly.utils = Blockly.utils || {};
 Blockly.utils.uiMenu = Blockly.utils.uiMenu || {};

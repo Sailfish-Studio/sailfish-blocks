@@ -309,7 +309,7 @@ goog.html.SafeStyle.INNOCUOUS_STRING = 'zClosurez';
 
 /**
  * A single property value.
- * @typedef {string|!goog.string.Const|!goog.html.SafeUrl}
+ * @typedef {string|!goog.string.Const|!goog.html.SafeUrl} PropertyValue
  */
 goog.html.SafeStyle.PropertyValue;
 
@@ -321,7 +321,7 @@ goog.html.SafeStyle.PropertyValue;
  * units (e.g. '1px') and allowing numbers could cause users forgetting about
  * them.
  * @typedef {!Object<string, ?goog.html.SafeStyle.PropertyValue|
- *     ?Array<!goog.html.SafeStyle.PropertyValue>>}
+ *     ?Array<!goog.html.SafeStyle.PropertyValue>>} PropertyMap
  */
 goog.html.SafeStyle.PropertyMap;
 

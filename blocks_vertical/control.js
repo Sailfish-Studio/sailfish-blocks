@@ -18,7 +18,7 @@
  * limitations under the License.
  */
 
-import Blockly from '../core/blockly_namespace.js';
+import Blockly from '../core/blockly_namespace.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
 import './vertical_extensions.js';
@@ -47,7 +47,7 @@ Blockly.Blocks['control_forever'] = {
       "args2": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "repeat.svg",
+          "src": this.workspace.options.pathToMedia + "repeat.svg",
           "width": 24,
           "height": 24,
           "alt": "*",
@@ -88,7 +88,7 @@ Blockly.Blocks['control_repeat'] = {
       "args2": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "repeat.svg",
+          "src": this.workspace.options.pathToMedia + "repeat.svg",
           "width": 24,
           "height": 24,
           "alt": "*",
@@ -292,7 +292,7 @@ Blockly.Blocks['control_repeat_until'] = {
       "args2": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "repeat.svg",
+          "src": this.workspace.options.pathToMedia + "repeat.svg",
           "width": 24,
           "height": 24,
           "alt": "*",
@@ -332,7 +332,7 @@ Blockly.Blocks['control_while'] = {
       "args2": [
         {
           "type": "field_image",
-          "src": Blockly.mainWorkspace.options.pathToMedia + "repeat.svg",
+          "src": this.workspace.options.pathToMedia + "repeat.svg",
           "width": 24,
           "height": 24,
           "alt": "*",

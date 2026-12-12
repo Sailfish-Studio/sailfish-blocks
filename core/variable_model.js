@@ -23,7 +23,7 @@
  * @author marisaleung@google.com (Marisa Leung)
  */
 
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './variable_events.js';
 import '../closure-library/closure/goog/string/string.js';
 

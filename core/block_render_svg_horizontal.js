@@ -23,7 +23,7 @@
  * @author fraser@google.com (Neil Fraser)
  */
 
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './block_svg.js';
 
 Blockly.BlockSvg.render = Blockly.BlockSvg.render || {};

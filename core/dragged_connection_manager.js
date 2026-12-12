@@ -23,7 +23,7 @@
  * @author fenichel@google.com (Rachel Fenichel)
  */
 
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './block_animations.js';
 import './rendered_connection.js';
 import '../closure-library/closure/goog/math/coordinate.js';

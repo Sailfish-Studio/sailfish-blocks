@@ -25,11 +25,11 @@
  */
 
 import goog from '../closure-library/closure/goog/base.js';
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './block_animations.js';
 import './block_dragger.js';
 import './bubble_dragger.js';
-import './constants.js';
+import './constants.ts';
 import './ui_events.js';
 import './flyout_dragger.js';
 import './scratch_blocks_utils.js';

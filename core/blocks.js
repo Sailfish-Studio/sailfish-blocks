@@ -28,7 +28,7 @@
  * @name Blockly.Blocks
  */
 
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 
 /*
  * A mapping of block type names to block prototype objects.

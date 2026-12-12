@@ -66,13 +66,13 @@ goog.forwardDeclare('goog.events.EventWrapper');
 
 
 /**
- * @typedef {number|goog.events.ListenableKey}
+ * @typedef {number|goog.events.ListenableKey} Key
  */
 goog.events.Key;
 
 
 /**
- * @typedef {EventTarget|goog.events.Listenable}
+ * @typedef {EventTarget|goog.events.Listenable} ListenableType
  */
 goog.events.ListenableType;
 

@@ -28,7 +28,7 @@
  * @namespace
  */
 
-import Blockly from './blockly_namespace.js';
+import Blockly from './blockly_namespace.ts';
 import './colours.js';
 import '../closure-library/closure/goog/useragent/useragent.js';
 

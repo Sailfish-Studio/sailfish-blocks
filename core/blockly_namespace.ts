@@ -53,7 +53,7 @@ export interface ColoursApi {
   [key: string]: ColourValue;
 }
 
-import type {BlockLike, FieldLike, SvgElementWithTooltip, WorkspaceLike} from './types.ts';
+import type {BlockLike, SvgElementWithTooltip, WorkspaceLike} from './types.ts';
 
 export interface FieldDropdownThis {
   sourceBlock_: BlockLike;

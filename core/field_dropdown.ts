@@ -228,13 +228,12 @@ FieldDropdownClass.prototype.showEditor_ = function(this: FieldDropdownInstance)
 
   var contentDiv = Blockly.DropDownDiv.getContentDiv();
 
-  var thisField = this;
+  const onItemSelected = this.onItemSelected.bind(this);
 
   function callback(this: GoogMenu, e: {target: unknown}): void {
-    var menu = this;
     var menuItem = e.target;
     if (menuItem) {
-      thisField.onItemSelected(menu, menuItem);
+      onItemSelected(this, menuItem);
     }
     Blockly.DropDownDiv.hide();
     Blockly.Events.setGroup(false);

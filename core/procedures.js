@@ -30,11 +30,11 @@
 
 import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
-import './blocks.js';
+import './blocks.ts';
 import './constants.ts';
 import './block_events.js';
 import './field.js';
-import './names.js';
+import './names.ts';
 import './workspace.js';
 
 Blockly.Procedures = Blockly.Procedures || {};

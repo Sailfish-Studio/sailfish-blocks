@@ -76,6 +76,7 @@ export interface XmlApi {
 }
 
 export interface VariablesApi {
+  NAME_TYPE: string;
   renameVariable(workspace: unknown, variable: unknown): void;
   [key: string]: unknown;
 }

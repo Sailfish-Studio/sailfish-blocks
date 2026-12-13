@@ -29,7 +29,7 @@
  */
 
 import Blockly from './blockly_namespace.ts';
-import './msg.js';
+import './msg.ts';
 
 Blockly.ScratchMsgs = Blockly.ScratchMsgs || {};
 

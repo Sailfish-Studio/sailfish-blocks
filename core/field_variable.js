@@ -26,7 +26,7 @@
 import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
 import './field_dropdown.js';
-import './msg.js';
+import './msg.ts';
 import './variable_model.js';
 import './variables.js';
 import '../closure-library/closure/goog/asserts/asserts.js';

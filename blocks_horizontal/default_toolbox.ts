@@ -19,7 +19,7 @@
  */
 
 import Blockly from '../core/blockly_namespace.ts';
-import '../core/blocks.js';
+import '../core/blocks.ts';
 
 /**
  * @fileoverview Provide a default toolbox XML.

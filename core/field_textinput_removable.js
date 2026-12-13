@@ -27,7 +27,7 @@ import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
 import './colours.js';
 import './field_textinput.js';
-import './msg.js';
+import './msg.ts';
 import './utils.js';
 import '../closure-library/closure/goog/dom/dom.js';
 import '../closure-library/closure/goog/dom/tagname.js';

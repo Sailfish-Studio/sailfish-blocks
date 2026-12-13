@@ -21,7 +21,7 @@
 import Blockly from '../core/blockly_namespace.ts';
 import type {BlockLike, VariableLike} from '../core/types.ts';
 import type {ContextMenuOption} from '../core/blockly_namespace.ts';
-import '../core/blocks.js';
+import '../core/blocks.ts';
 import '../core/colours.js';
 import '../core/constants.ts';
 import './vertical_extensions.js';

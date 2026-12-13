@@ -28,7 +28,7 @@
  * Msg gets populated in the message files.
  */
 
-import goog from '../closure-library/closure/goog/base.js';
+import goog from './closure.ts';
 import Blockly from './blockly_namespace.ts';
 
 Blockly.Msg = Blockly.Msg || {};
@@ -40,6 +40,22 @@ Blockly.Msg = Blockly.Msg || {};
 goog.getMsgOrig = goog.getMsg;
 
 /**
+ * Mapping of Closure messages to Blockly.Msg names.
+ */
+function getMsg(str: string, opt_values?: Record<string, string>): string {
+  const key = getMsg.blocklyMsgMap[str];
+  if (key) {
+    str = Blockly.Msg[key] ?? str;
+  }
+  return goog.getMsgOrig(str, opt_values);
+}
+namespace getMsg {
+  export const blocklyMsgMap: Record<string, string> = {
+    'Today': 'TODAY'
+  };
+}
+
+/**
  * Gets a localized message.
  * Overrides the default Closure function to check for a Blockly.Msg first.
  * Used infrequently, only known case is TODAY button in date picker.
@@ -48,17 +64,4 @@ goog.getMsgOrig = goog.getMsg;
  * @return {string} message with placeholders filled.
  * @suppress {duplicate}
  */
-goog.getMsg = function(str, opt_values) {
-  var key = goog.getMsg.blocklyMsgMap[str];
-  if (key) {
-    str = Blockly.Msg[key];
-  }
-  return goog.getMsgOrig(str, opt_values);
-};
-
-/**
- * Mapping of Closure messages to Blockly.Msg names.
- */
-goog.getMsg.blocklyMsgMap = {
-  'Today': 'TODAY'
-};
+goog.getMsg = getMsg;

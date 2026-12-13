@@ -14,6 +14,11 @@ export interface WorkspaceOptionsLike {
   [key: string]: unknown;
 }
 
+export interface VariableMapLike {
+  getVariableById(id: string): VariableLike | null;
+  [key: string]: unknown;
+}
+
 export interface VariableLike {
   name: string;
   getId(): string;

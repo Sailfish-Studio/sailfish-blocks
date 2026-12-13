@@ -23,7 +23,7 @@
  * @author ascii@media.mit.edu (Andrew Sliwinski)
  */
 import Blockly from '../core/blockly_namespace.ts';
-import '../core/msg.js';
+import '../core/msg.ts';
 
 // Control blocks
 Blockly.Msg.CONTROL_FOREVER = 'forever';

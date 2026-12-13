@@ -49,7 +49,7 @@ import './field_matrix.js';
 import './field_variable.js';
 import './field_vertical_separator.js';
 import './generator.js';
-import './msg.js';
+import './msg.ts';
 import './procedures.js';
 import './scratch_msgs.js';
 import './toolbox.js';

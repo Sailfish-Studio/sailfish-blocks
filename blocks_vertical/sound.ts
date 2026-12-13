@@ -19,6 +19,7 @@
  */
 
 import Blockly from '../core/blockly_namespace.ts';
+import type {BlockLike} from '../core/types.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
 import '../core/constants.ts';
@@ -31,7 +32,7 @@ Blockly.Blocks['sound_sounds_menu'] = {
    * Sound effects drop-down menu.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [
@@ -69,7 +70,7 @@ Blockly.Blocks['sound_play'] = {
    * Block to play sound.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.SOUND_PLAY,
       "args0": [
@@ -89,7 +90,7 @@ Blockly.Blocks['sound_playuntildone'] = {
    * Block to play sound until done.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.SOUND_PLAYUNTILDONE,
       "args0": [
@@ -109,7 +110,7 @@ Blockly.Blocks['sound_stopallsounds'] = {
    * Block to stop all sounds
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.SOUND_STOPALLSOUNDS,
       "category": Blockly.Categories.sound,
@@ -123,7 +124,7 @@ Blockly.Blocks['sound_seteffectto'] = {
    * Block to set the audio effect
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.SOUND_SETEFFECTO,
       "args0": [
@@ -152,7 +153,7 @@ Blockly.Blocks['sound_changeeffectby'] = {
    * Block to change the audio effect
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.SOUND_CHANGEEFFECTBY,
       "args0": [
@@ -180,7 +181,7 @@ Blockly.Blocks['sound_cleareffects'] = {
    * Block to clear audio effects
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.SOUND_CLEAREFFECTS,
       "category": Blockly.Categories.sound,
@@ -194,7 +195,7 @@ Blockly.Blocks['sound_changevolumeby'] = {
    * Block to change the sprite's volume by a certain value
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.SOUND_CHANGEVOLUMEBY,
       "args0": [
@@ -214,7 +215,7 @@ Blockly.Blocks['sound_setvolumeto'] = {
    * Block to set the sprite's volume to a certain percent
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.SOUND_SETVOLUMETO,
       "args0": [
@@ -234,7 +235,7 @@ Blockly.Blocks['sound_volume'] = {
    * Block to report volume
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.SOUND_VOLUME,
       "category": Blockly.Categories.sound,

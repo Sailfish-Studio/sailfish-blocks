@@ -19,6 +19,7 @@
  */
 
 import Blockly from '../core/blockly_namespace.ts';
+import type {BlockLike} from '../core/types.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
 import '../core/constants.ts';
@@ -31,7 +32,7 @@ Blockly.Blocks['motion_movesteps'] = {
    * Block to move steps.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_MOVESTEPS,
       "args0": [
@@ -51,7 +52,7 @@ Blockly.Blocks['motion_turnright'] = {
    * Block to turn right.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_TURNRIGHT,
       "args0": [
@@ -77,7 +78,7 @@ Blockly.Blocks['motion_turnleft'] = {
    * Block to turn left.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_TURNLEFT,
       "args0": [
@@ -103,7 +104,7 @@ Blockly.Blocks['motion_pointindirection'] = {
    * Block to point in direction.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_POINTINDIRECTION,
       "args0": [
@@ -123,7 +124,7 @@ Blockly.Blocks['motion_pointtowards_menu'] = {
    * Point towards drop-down menu.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [
@@ -150,7 +151,7 @@ Blockly.Blocks['motion_pointtowards'] = {
    * Block to point in direction.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_POINTTOWARDS,
       "args0": [
@@ -170,7 +171,7 @@ Blockly.Blocks['motion_goto_menu'] = {
    * Go to drop-down menu.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [
@@ -197,7 +198,7 @@ Blockly.Blocks['motion_gotoxy'] = {
    * Block to go to X, Y.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_GOTOXY,
       "args0": [
@@ -221,7 +222,7 @@ Blockly.Blocks['motion_goto'] = {
    * Block to go to a menu item.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_GOTO,
       "args0": [
@@ -241,7 +242,7 @@ Blockly.Blocks['motion_glidesecstoxy'] = {
    * Block to glide for a specified time.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_GLIDESECSTOXY,
       "args0": [
@@ -269,7 +270,7 @@ Blockly.Blocks['motion_glideto_menu'] = {
    * Glide to drop-down menu
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [
@@ -296,7 +297,7 @@ Blockly.Blocks['motion_glideto'] = {
    * Block to glide to a menu item
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_GLIDETO,
       "args0": [
@@ -320,7 +321,7 @@ Blockly.Blocks['motion_changexby'] = {
    * Block to change X.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_CHANGEXBY,
       "args0": [
@@ -340,7 +341,7 @@ Blockly.Blocks['motion_setx'] = {
    * Block to set X.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_SETX,
       "args0": [
@@ -360,7 +361,7 @@ Blockly.Blocks['motion_changeyby'] = {
    * Block to change Y.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_CHANGEYBY,
       "args0": [
@@ -380,7 +381,7 @@ Blockly.Blocks['motion_sety'] = {
    * Block to set Y.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_SETY,
       "args0": [
@@ -400,7 +401,7 @@ Blockly.Blocks['motion_ifonedgebounce'] = {
    * Block to bounce on edge.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_IFONEDGEBOUNCE,
       "category": Blockly.Categories.motion,
@@ -414,7 +415,7 @@ Blockly.Blocks['motion_setrotationstyle'] = {
    * Block to set rotation style.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_SETROTATIONSTYLE,
       "args0": [
@@ -439,7 +440,7 @@ Blockly.Blocks['motion_xposition'] = {
    * Block to report X.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_XPOSITION,
       "category": Blockly.Categories.motion,
@@ -454,7 +455,7 @@ Blockly.Blocks['motion_yposition'] = {
    * Block to report Y.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_YPOSITION,
       "category": Blockly.Categories.motion,
@@ -469,7 +470,7 @@ Blockly.Blocks['motion_direction'] = {
    * Block to report direction.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_DIRECTION,
       "category": Blockly.Categories.motion,
@@ -486,7 +487,7 @@ Blockly.Blocks['motion_scroll_right'] = {
    * projects.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_SCROLLRIGHT,
       "args0": [
@@ -508,7 +509,7 @@ Blockly.Blocks['motion_scroll_up'] = {
    * projects.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_SCROLLUP,
       "args0": [
@@ -530,7 +531,7 @@ Blockly.Blocks['motion_align_scene'] = {
    * with Scratch 2.0 projects.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_ALIGNSCENE,
       "args0": [
@@ -559,7 +560,7 @@ Blockly.Blocks['motion_xscroll'] = {
    * compatibility with Scratch 2.0 projects.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_XSCROLL,
       "category": Blockly.Categories.motion,
@@ -575,7 +576,7 @@ Blockly.Blocks['motion_yscroll'] = {
    * compatibility with Scratch 2.0 projects.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.MOTION_YSCROLL,
       "category": Blockly.Categories.motion,

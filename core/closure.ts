@@ -31,3 +31,18 @@ export interface GoogApi {
 const goog = googRuntime as unknown as GoogApi;
 
 export default goog;
+
+/**
+ * Declare a legacy prototype-based class with TypeScript types. The cast lives
+ * in this one helper instead of being repeated in every migrated module.
+ */
+export function defineClass<Ctor>(ctor: unknown): Ctor {
+  return ctor as Ctor;
+}
+
+/**
+ * `goog.inherits` with a constructor-friendly signature.
+ */
+export function inherits(child: object, parent: object): void {
+  goog.inherits(child as Function, parent as Function);
+}

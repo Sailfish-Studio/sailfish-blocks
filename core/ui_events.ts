@@ -23,8 +23,10 @@
  * @author fraser@google.com (Neil Fraser)
  */
 
-import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
+import {defineClass, inherits} from './closure.ts';
+import type {BlockLike} from './types.ts';
+import type {EventConstructorBase, EventInstanceBase} from './blockly_namespace.ts';
 import './events.js';
 import './events_abstract.ts';
 import '../closure-library/closure/goog/array/array.js';
@@ -43,8 +45,31 @@ import '../closure-library/closure/goog/math/coordinate.js';
  * @extends {Blockly.Events.Abstract}
  * @constructor
  */
-Blockly.Events.Ui = function(block, element, oldValue, newValue) {
-  Blockly.Events.Ui.superClass_.constructor.call(this);
+interface AbstractPrototype {
+  constructor: {call(thisArg: unknown): void};
+  toJson(this: EventInstanceBase): Record<string, unknown>;
+  fromJson(this: EventInstanceBase, json: Record<string, unknown>): void;
+}
+
+const AbstractProto = Blockly.Events.Abstract.prototype as unknown as AbstractPrototype;
+
+export interface UiEventInstance extends EventInstanceBase {
+  blockId: string | null;
+  element: string;
+  oldValue: unknown;
+  newValue: unknown;
+}
+
+interface UiEventConstructor extends EventConstructorBase<UiEventInstance> {
+  prototype: UiEventInstance;
+  superClass_: UiEventInstance & {
+    constructor: {call(thisArg: unknown, ...args: unknown[]): void};
+  };
+}
+
+function Ui(this: UiEventInstance, block: BlockLike | null, element: string,
+    oldValue: unknown, newValue: unknown): void {
+  AbstractProto.constructor.call(this);
   this.blockId = block ? block.id : null;
   this.workspaceId = block ? block.workspace.id : null;
   this.element = element;
@@ -53,20 +78,21 @@ Blockly.Events.Ui = function(block, element, oldValue, newValue) {
   // UI events do not undo or redo.
   this.recordUndo = false;
 };
-goog.inherits(Blockly.Events.Ui, Blockly.Events.Abstract);
+inherits(Ui, Blockly.Events.Abstract);
 
 /**
  * Type of this event.
  * @type {string}
  */
-Blockly.Events.Ui.prototype.type = Blockly.Events.UI;
+const UiClass = defineClass<UiEventConstructor>(Ui);
+UiClass.prototype.type = Blockly.Events.UI;
 
 /**
  * Encode the event as JSON.
  * @return {!Object} JSON representation.
  */
-Blockly.Events.Ui.prototype.toJson = function() {
-  var json = Blockly.Events.Ui.superClass_.toJson.call(this);
+UiClass.prototype.toJson = function(this: UiEventInstance): Record<string, unknown> {
+  var json = AbstractProto.toJson.call(this);
   json['element'] = this.element;
   if (this.newValue !== undefined) {
     json['newValue'] = this.newValue;
@@ -81,9 +107,9 @@ Blockly.Events.Ui.prototype.toJson = function() {
  * Decode the JSON event.
  * @param {!Object} json JSON representation.
  */
-Blockly.Events.Ui.prototype.fromJson = function(json) {
-  Blockly.Events.Ui.superClass_.fromJson.call(this, json);
-  this.element = json['element'];
+UiClass.prototype.fromJson = function(this: UiEventInstance, json: Record<string, unknown>): void {
+  AbstractProto.fromJson.call(this, json);
+  this.element = String(json['element']);
   this.newValue = json['newValue'];
-  this.blockId = json['blockId'];
+  this.blockId = json['blockId'] as string | null;
 };

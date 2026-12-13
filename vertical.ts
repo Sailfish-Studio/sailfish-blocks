@@ -70,7 +70,7 @@ import './core/rendered_connection.js';
 import './core/scratch_block_comment.js';
 import './core/scratch_blocks_utils.js';
 import './core/scratch_bubble.js';
-import './core/scratch_events.js';
+import './core/scratch_events.ts';
 import './core/scratch_msgs.ts';
 import './core/scrollbar.js';
 import './core/toolbox.js';

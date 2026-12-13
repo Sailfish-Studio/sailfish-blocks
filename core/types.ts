@@ -26,6 +26,7 @@ export interface VariableLike {
 }
 
 export interface WorkspaceLike {
+  id: string;
   options: WorkspaceOptionsLike;
   procedureReturnsEnabled?: boolean;
   getVariablesOfType(type: string): VariableLike[];
@@ -64,6 +65,7 @@ export interface JsonBlockDefinition {
  * block instance being initialized.
  */
 export interface BlockLike {
+  id: string;
   workspace: WorkspaceLike;
   jsonInit(json: JsonBlockDefinition): void;
   appendDummyInput(name?: string): InputLike;

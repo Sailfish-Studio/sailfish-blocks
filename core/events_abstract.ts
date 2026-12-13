@@ -38,7 +38,7 @@ export interface EventAbstractInstance {
   workspaceId: string | undefined;
   group: string;
   recordUndo: boolean;
-  type?: string;
+  type: string;
   toJson(): Record<string, unknown>;
   fromJson(json: Record<string, unknown>): void;
   isNull(): boolean;

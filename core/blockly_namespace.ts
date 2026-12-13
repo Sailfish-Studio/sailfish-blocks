@@ -68,12 +68,38 @@ export interface FieldDropdownConstructor {
   ): FieldLike;
 }
 
+export interface EventInstanceBase {
+  type: string;
+  group: string;
+  workspaceId: string | null | undefined;
+  recordUndo: boolean;
+  toJson(): Record<string, unknown>;
+  fromJson(json: Record<string, unknown>): void;
+  run(forward: boolean): void;
+  isNull(): boolean;
+  [key: string]: unknown;
+}
+
+export interface EventConstructorBase<TInstance extends EventInstanceBase = EventInstanceBase> {
+  new (...args: unknown[]): TInstance;
+  prototype: TInstance;
+  superClass_?: TInstance & {
+    constructor: {call(thisArg: unknown, ...args: unknown[]): void};
+  };
+  [key: string]: unknown;
+}
+
 export interface EventsApi {
   setGroup(group: boolean): void;
   fire(event: unknown): void;
   recordUndo: boolean;
   group_: string;
   VarCreate: new (variable: unknown) => unknown;
+  BlockBase: EventConstructorBase;
+  Abstract: EventConstructorBase;
+  UI: string;
+  DRAG_OUTSIDE: string;
+  END_DRAG: string;
   BlockChange: new (
     block: unknown,
     type: string,
@@ -87,6 +113,7 @@ export interface EventsApi {
 export interface XmlApi {
   domToText(dom: Node): string;
   textToDom(text: string): Element;
+  blockToDom(block: unknown, opt_noId?: boolean): Element;
   [key: string]: unknown;
 }
 

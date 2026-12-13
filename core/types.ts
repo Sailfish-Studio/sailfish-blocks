@@ -38,6 +38,7 @@ export interface WorkspaceLike {
   getParentSvg(): SVGElement;
   getWidth(): number;
   getBlockById(id: string | null | undefined): BlockLike | null;
+  getTopBlocks(ordered: boolean): BlockLike[];
   getCommentById(id: string | null | undefined): CommentLike | null;
   procedureReturnsEnabled?: boolean;
   getVariablesOfType(type: string): VariableLike[];
@@ -203,6 +204,12 @@ export interface BlockLike {
   getHeightWidth(): {width: number; height: number};
   setIntersects(visible: boolean): void;
   getParent(): BlockLike | null;
+  getDescendants(ordered?: boolean): BlockLike[];
+  getCommentText(): string;
+  getNextBlock(): BlockLike | null;
+  getInputTargetBlock(name: string): BlockLike | null;
+  type: string;
+  disabled: boolean;
   getInputWithBlock(block: BlockLike): {name: string; [key: string]: unknown} | null;
   dispose(healStack?: boolean, opt_disable?: boolean): void;
   unplug(opt_healStack?: boolean): void;

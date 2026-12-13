@@ -79,6 +79,15 @@ export interface GoogUi {
   [key: string]: unknown;
 }
 
+export interface GoogAsserts {
+  assert(value: unknown, message: string, ...args: unknown[]): void;
+  assertFunction(value: unknown, message: string, ...args: unknown[]): void;
+  assertArray(value: unknown, message: string, ...args: unknown[]): void;
+  assertString(value: unknown, message: string, ...args: unknown[]): void;
+  fail(message: string, ...args: unknown[]): never;
+  [key: string]: unknown;
+}
+
 export interface GoogApi {
   global: GoogGlobal;
   inherits(childCtor: Function, parentCtor: Function): void;
@@ -91,6 +100,8 @@ export interface GoogApi {
   events: GoogEvents;
   isArray(value: unknown): value is unknown[];
   isFunction(value: unknown): boolean;
+  isString(value: unknown): value is string;
+  asserts: GoogAsserts;
   dom: GoogDom;
   userAgent: Record<string, unknown>;
   [key: string]: unknown;

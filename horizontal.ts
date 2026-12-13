@@ -53,7 +53,7 @@ import './core/flyout_dragger.js';
 import './core/flyout_extension_category_header.js';
 import './core/flyout_horizontal.js';
 import './core/flyout_vertical.js';
-import './core/generator.js';
+import './core/generator.ts';
 import './core/gesture.js';
 import './core/grid.js';
 import './core/icon.js';

@@ -216,6 +216,7 @@ export interface ContextMenuOption {
 }
 
 export interface ProceduresApi {
+  NAME_TYPE: string;
   makeEditOption(block: unknown): ContextMenuOption;
   makeChangeTypeOption(block: unknown): ContextMenuOption;
   deleteProcedureDefCallback(procCode: string, rootBlock: unknown): boolean;
@@ -271,6 +272,7 @@ export interface BlocklyNamespace {
   };
   BlockSvg: Record<string, unknown>;
   mainWorkspace: import('./types.ts').WorkspaceLike | null;
+  getMainWorkspace(): import('./types.ts').WorkspaceLike;
   bindEvent_(
     node: EventTarget,
     eventName: string,

@@ -48,7 +48,7 @@ import './field_numberdropdown.ts';
 import './field_matrix.js';
 import './field_variable.js';
 import './field_vertical_separator.ts';
-import './generator.js';
+import './generator.ts';
 import './msg.ts';
 import './procedures.js';
 import './scratch_msgs.ts';

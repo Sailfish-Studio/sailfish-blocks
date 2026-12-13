@@ -258,6 +258,17 @@ export interface BlocklyNamespace {
   Tooltip: TooltipApi;
   Field: import('./types.ts').FieldConstructorBase;
   FieldTextInput: FieldTextInputConstructor;
+  FieldLabel: {prototype: FieldBaseInstance; [key: string]: unknown};
+  FieldTextDropdown: {prototype: FieldBaseInstance; [key: string]: unknown};
+  FieldNumber: {
+    prototype: {
+      getNumRestrictor(opt_min?: number | string, opt_max?: number | string,
+          opt_precision?: number | string): RegExp;
+      setConstraints_(opt_min?: number | string, opt_max?: number | string,
+          opt_precision?: number | string): void;
+    };
+    [key: string]: unknown;
+  };
   BlockSvg: Record<string, unknown>;
   mainWorkspace: import('./types.ts').WorkspaceLike | null;
   bindEvent_(

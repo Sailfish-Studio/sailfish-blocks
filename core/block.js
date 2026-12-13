@@ -32,7 +32,7 @@ import './scratch_block_comment.js';
 import './connection.js';
 import './block_events.ts';
 import './extensions.js';
-import './field_label_serializable.js';
+import './field_label_serializable.ts';
 import './field_variable_getter.js';
 import './input.js';
 import './mutator.js';

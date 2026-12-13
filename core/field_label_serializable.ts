@@ -24,8 +24,10 @@
  * @author fenichel@google.com (Rachel Fenichel)
  */
 
-import goog from '../closure-library/closure/goog/base.js';
+import goog from './closure.ts';
 import Blockly from './blockly_namespace.ts';
+import {defineClass, inherits} from './closure.ts';
+import type {FieldBaseInstance, FieldConstructorBase} from './types.ts';
 import './field_label.ts';
 
 /**
@@ -36,13 +38,36 @@ import './field_label.ts';
  * @constructor
  *
  */
-Blockly.FieldLabelSerializable = function(text, opt_class) {
-  Blockly.FieldLabelSerializable.superClass_.constructor.call(this, text,
-      opt_class);
+export interface FieldLabelSerializableInstance extends FieldBaseInstance {
+  arrowWidth_: number;
+}
+
+interface FieldLabelSerializableConstructor extends FieldConstructorBase {
+  new (text: string, opt_class?: string): FieldLabelSerializableInstance;
+  prototype: FieldLabelSerializableInstance;
+  fromJson(options: Record<string, unknown>): FieldLabelSerializableInstance;
+}
+
+interface FieldLabelPrototype {
+  constructor: {call(thisArg: unknown, text?: string, opt_class?: string): void};
+}
+
+const FieldLabelProto = Blockly.FieldLabel.prototype as unknown as FieldLabelPrototype;
+
+/**
+ * Class for a variable getter field.
+ */
+function FieldLabelSerializable(this: FieldLabelSerializableInstance,
+    text: string, opt_class?: string): void {
+  FieldLabelProto.constructor.call(this, text, opt_class);
   // Used in base field rendering, but we don't need it.
   this.arrowWidth_ = 0;
-};
-goog.inherits(Blockly.FieldLabelSerializable, Blockly.FieldLabel);
+}
+
+const FieldLabelSerializableClass =
+    defineClass<FieldLabelSerializableConstructor>(FieldLabelSerializable);
+inherits(FieldLabelSerializableClass, Blockly.FieldLabel);
+Blockly.FieldLabelSerializable = FieldLabelSerializableClass;
 
 /**
  * Construct a FieldLabelSerializable from a JSON arg object,
@@ -52,9 +77,10 @@ goog.inherits(Blockly.FieldLabelSerializable, Blockly.FieldLabel);
  * @package
  * @nocollapse
  */
-Blockly.FieldLabelSerializable.fromJson = function(options) {
+FieldLabelSerializableClass.fromJson = function(
+    options: Record<string, unknown>): FieldLabelSerializableInstance {
   var text = Blockly.utils.replaceMessageReferences(options['text']);
-  return new Blockly.FieldLabelSerializable(text, options['class']);
+  return new FieldLabelSerializableClass(text, options['class'] as string | undefined);
 };
 
 /**
@@ -63,7 +89,7 @@ Blockly.FieldLabelSerializable.fromJson = function(options) {
  * @type {boolean}
  * @public
  */
-Blockly.FieldLabelSerializable.prototype.EDITABLE = false;
+FieldLabelSerializableClass.prototype.EDITABLE = false;
 
 /**
  * Serializable fields are saved by the XML renderer, non-serializable fields
@@ -71,14 +97,15 @@ Blockly.FieldLabelSerializable.prototype.EDITABLE = false;
  * @type {boolean}
  * @public
  */
-Blockly.FieldLabelSerializable.prototype.SERIALIZABLE = true;
+FieldLabelSerializableClass.prototype.SERIALIZABLE = true;
 
 /**
  * Updates the width of the field. This calls getCachedWidth which won't cache
  * the approximated width on IE/Edge when `getComputedTextLength` fails. Once
  * it eventually does succeed, the result will be cached.
  **/
-Blockly.FieldLabelSerializable.prototype.updateWidth = function() {
+FieldLabelSerializableClass.prototype.updateWidth = function(
+    this: FieldLabelSerializableInstance): void {
   // Set width of the field.
   // Unlike the base Field class, this doesn't add space to editable fields.
   this.size_.width = Blockly.Field.getCachedWidth(this.textElement_);
@@ -89,12 +116,14 @@ Blockly.FieldLabelSerializable.prototype.updateWidth = function() {
  * Saves the computed width in a property.
  * @private
  */
-Blockly.FieldLabelSerializable.prototype.render_ = function() {
+FieldLabelSerializableClass.prototype.render_ = function(
+    this: FieldLabelSerializableInstance): void {
   if (this.visible_ && this.textElement_) {
+    var textElement = this.textElement_;
     // Replace the text.
-    goog.dom.removeChildren(/** @type {!Element} */ (this.textElement_));
+    goog.dom.removeChildren(textElement);
     var textNode = document.createTextNode(this.getDisplayText_());
-    this.textElement_.appendChild(textNode);
+    textElement.appendChild(textNode);
     this.updateWidth();
 
     // Update text centering, based on newly calculated width.
@@ -102,8 +131,8 @@ Blockly.FieldLabelSerializable.prototype.render_ = function() {
 
     // If half the text length is not at least center of
     // visible field (FIELD_WIDTH), center it there instead.
-    var minOffset = Blockly.BlockSvg.FIELD_WIDTH / 2;
-    if (this.sourceBlock_.RTL) {
+    var minOffset = Number(Blockly.BlockSvg.FIELD_WIDTH) / 2;
+    if (this.sourceBlock_?.RTL) {
       // X position starts at the left edge of the block, in both RTL and LTR.
       // First offset by the width of the block to move to the right edge,
       // and then subtract to move to the same position as LTR.
@@ -115,9 +144,9 @@ Blockly.FieldLabelSerializable.prototype.render_ = function() {
       centerTextX = Math.max(minOffset, centerTextX);
     }
     // Apply new text element x position.
-    this.textElement_.setAttribute('x', centerTextX);
+    textElement.setAttribute('x', String(centerTextX));
   }
 };
 
 Blockly.Field.register(
-    'field_label_serializable', Blockly.FieldLabelSerializable);
+    'field_label_serializable', FieldLabelSerializableClass);

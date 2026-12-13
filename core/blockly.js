@@ -44,7 +44,7 @@ import './field_textinput.js';
 import './field_textinput_removable.js';
 import './field_textdropdown.ts';
 import './field_number.ts';
-import './field_numberdropdown.js';
+import './field_numberdropdown.ts';
 import './field_matrix.js';
 import './field_variable.js';
 import './field_vertical_separator.ts';

@@ -23,8 +23,10 @@
  * @author tmickel@mit.edu (Tim Mickel)
  */
 
-import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
+import {defineClass, inherits} from './closure.ts';
+import type {FieldConstructorBase} from './types.ts';
+import type {FieldTextDropdownInstance} from './field_textdropdown.ts';
 import './field_textdropdown.ts';
 import '../closure-library/closure/goog/useragent/useragent.js';
 
@@ -43,19 +45,53 @@ import '../closure-library/closure/goog/useragent/useragent.js';
  * @extends {Blockly.FieldTextInput}
  * @constructor
  */
-Blockly.FieldNumberDropdown = function(value, menuGenerator, opt_min, opt_max,
-    opt_precision, opt_validator) {
+export interface FieldNumberDropdownInstance extends FieldTextDropdownInstance {
+  setConstraints_(opt_min?: number | string, opt_max?: number | string,
+      opt_precision?: number | string): void;
+}
+
+interface FieldNumberDropdownConstructor extends FieldConstructorBase {
+  new (value: number | string, menuGenerator: unknown,
+       opt_min?: number | string, opt_max?: number | string,
+       opt_precision?: number | string,
+       opt_validator?: (value: unknown) => unknown): FieldNumberDropdownInstance;
+  prototype: FieldNumberDropdownInstance;
+  fromJson(element: Record<string, unknown>): FieldNumberDropdownInstance;
+}
+
+interface FieldTextDropdownPrototype {
+  constructor: {
+    call(thisArg: unknown, value: number | string, menuGenerator?: unknown,
+      opt_validator?: unknown, opt_restrictor?: unknown): void;
+  };
+}
+
+const TextDropdownProto =
+    Blockly.FieldTextDropdown.prototype as unknown as FieldTextDropdownPrototype;
+
+/**
+ * Class for a combination number + drop-down field.
+ */
+function FieldNumberDropdown(this: FieldNumberDropdownInstance,
+    value: number | string, menuGenerator: unknown,
+    opt_min?: number | string, opt_max?: number | string,
+    opt_precision?: number | string,
+    opt_validator?: (value: unknown) => unknown): void {
   this.setConstraints_ = Blockly.FieldNumber.prototype.setConstraints_;
 
   var numRestrictor = Blockly.FieldNumber.prototype.getNumRestrictor.call(
       this, opt_min, opt_max, opt_precision
   );
-  Blockly.FieldNumberDropdown.superClass_.constructor.call(
+  TextDropdownProto.constructor.call(
       this, value, menuGenerator, opt_validator, numRestrictor
   );
   this.addArgType('numberdropdown');
-};
-goog.inherits(Blockly.FieldNumberDropdown, Blockly.FieldTextDropdown);
+}
+
+const FieldNumberDropdownClass =
+    defineClass<FieldNumberDropdownConstructor>(FieldNumberDropdown);
+inherits(FieldNumberDropdownClass, Blockly.FieldTextDropdown);
+Blockly.FieldNumberDropdown = FieldNumberDropdownClass;
 
 /**
  * Construct a FieldTextDropdown from a JSON arg object,
@@ -65,11 +101,14 @@ goog.inherits(Blockly.FieldNumberDropdown, Blockly.FieldTextDropdown);
  * @package
  * @nocollapse
  */
-Blockly.FieldNumberDropdown.fromJson = function(element) {
-  return new Blockly.FieldNumberDropdown(
-      element['value'], element['options'],
-      element['min'], element['max'], element['precision']
+FieldNumberDropdownClass.fromJson = function(
+    element: Record<string, unknown>): FieldNumberDropdownInstance {
+  return new FieldNumberDropdownClass(
+      element['value'] as number | string, element['options'],
+      element['min'] as number | string | undefined,
+      element['max'] as number | string | undefined,
+      element['precision'] as number | string | undefined
   );
 };
 
-Blockly.Field.register('field_numberdropdown', Blockly.FieldNumberDropdown);
+Blockly.Field.register('field_numberdropdown', FieldNumberDropdownClass);

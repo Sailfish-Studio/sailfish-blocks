@@ -35,6 +35,7 @@ export interface GoogMath {
 export interface GoogDom {
   removeNode(node: Node | null): void;
   createDom(tagName: string): Element;
+  removeChildren(node: Node): void;
   [key: string]: unknown;
 }
 

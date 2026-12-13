@@ -118,6 +118,7 @@ export interface FieldBaseInstance {
   getSvgRoot(): Element;
   render_(): void;
   updateWidth(): void;
+  getDisplayText_(): string;
   getSize(): Size;
   addArgType(type: string): void;
   callValidator(value: unknown): unknown;
@@ -136,6 +137,7 @@ export interface FieldConstructorBase {
     constructor: {call(thisArg: unknown, ...args: unknown[]): void};
   };
   register(type: string, fieldClass: unknown): void;
+  getCachedWidth(textElement: Element | null): number;
   TYPE_MAP_?: Record<string, {fromJson(options: Record<string, unknown>): FieldBaseInstance}>;
   [key: string]: unknown;
 }

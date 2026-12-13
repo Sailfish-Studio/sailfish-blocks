@@ -51,7 +51,7 @@ import './field_vertical_separator.js';
 import './generator.js';
 import './msg.ts';
 import './procedures.js';
-import './scratch_msgs.js';
+import './scratch_msgs.ts';
 import './toolbox.js';
 import './touch.js';
 import './widgetdiv.js';

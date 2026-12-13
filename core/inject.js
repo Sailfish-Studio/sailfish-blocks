@@ -30,7 +30,7 @@ import './css.js';
 import './constants.ts';
 import './dropdowndiv.js';
 import './grid.js';
-import './options.js';
+import './options.ts';
 import './workspace_svg.js';
 import './workspace_drag_surface_svg.js';
 import '../closure-library/closure/goog/dom/dom.js';

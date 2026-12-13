@@ -1,5 +1,5 @@
 import Blockly from '../core/blockly_namespace.ts';
-import '../core/scratch_msgs.js';
+import '../core/scratch_msgs.ts';
 
 
 Blockly.ScratchMsgs.locales["ab"] =

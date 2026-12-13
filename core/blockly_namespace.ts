@@ -8,7 +8,10 @@
  */
 
 export interface ScratchMsgsApi {
-  locales: Record<string, unknown>;
+  locales: Record<string, Record<string, string>>;
+  currentLocale_: string;
+  setLocale(locale: string): void;
+  translate(msgId: string, defaultMsg: string, useLocale?: string): string;
   [key: string]: unknown;
 }
 
@@ -83,6 +86,7 @@ export interface EventsApi {
 
 export interface XmlApi {
   domToText(dom: Node): string;
+  textToDom(text: string): Element;
   [key: string]: unknown;
 }
 

@@ -33,7 +33,7 @@ import './dropdowndiv.js';
 import './block_events.js';
 import './gesture.js';
 import './grid.js';
-import './options.js';
+import './options.ts';
 import './scratch_blocks_utils.js';
 import './scrollbar.js';
 import './touch.js';

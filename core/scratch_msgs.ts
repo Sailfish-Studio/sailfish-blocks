@@ -52,10 +52,11 @@ Blockly.ScratchMsgs.currentLocale_ = 'en';
  * @param {string} locale E.g., 'de', or 'zh-tw'
  * @package
  */
-Blockly.ScratchMsgs.setLocale = function(locale) {
+Blockly.ScratchMsgs.setLocale = function(locale: string): void {
   if (Object.keys(Blockly.ScratchMsgs.locales).includes(locale)) {
     Blockly.ScratchMsgs.currentLocale_ = locale;
-    Blockly.Msg = Object.assign({}, Blockly.Msg, Blockly.ScratchMsgs.locales[locale]);
+    Blockly.Msg = Object.assign({}, Blockly.Msg,
+        Blockly.ScratchMsgs.locales[locale] ?? {});
   } else {
     // keep current locale
     console.warn('Ignoring unrecognized locale: ' + locale);
@@ -72,13 +73,13 @@ Blockly.ScratchMsgs.setLocale = function(locale) {
  * @return {string} message with placeholders filled.
  * @package
  */
-Blockly.ScratchMsgs.translate = function(msgId, defaultMsg, useLocale) {
+Blockly.ScratchMsgs.translate = function(msgId: string, defaultMsg: string, useLocale?: string): string {
   var locale = useLocale || Blockly.ScratchMsgs.currentLocale_;
 
   if (Object.keys(Blockly.ScratchMsgs.locales).includes(locale)) {
     var messages = Blockly.ScratchMsgs.locales[locale];
-    if (Object.keys(messages).includes(msgId)) {
-      return messages[msgId];
+    if (messages && Object.keys(messages).includes(msgId)) {
+      return messages[msgId] ?? defaultMsg;
     }
   }
   return defaultMsg;

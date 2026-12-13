@@ -66,6 +66,11 @@ const cachedChromium = () => {
   if (process.env.PLAYWRIGHT_CHROMIUM_PATH) {
     return process.env.PLAYWRIGHT_CHROMIUM_PATH;
   }
+  // The CI image ships a system Chromium whose version can be newer than the
+  // installed Playwright build; prefer it when present.
+  if (existsSync('/usr/bin/chromium')) {
+    return '/usr/bin/chromium';
+  }
   const cache = path.join(homedir(), '.cache', 'ms-playwright');
   if (!existsSync(cache)) {
     return undefined;

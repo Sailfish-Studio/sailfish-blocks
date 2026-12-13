@@ -25,6 +25,7 @@
  */
 
 import Blockly from './blockly_namespace.ts';
+import type {WorkspaceLike} from './types.ts';
 import './events.js';
 import '../closure-library/closure/goog/array/array.js';
 import '../closure-library/closure/goog/math/coordinate.js';
@@ -33,7 +34,26 @@ import '../closure-library/closure/goog/math/coordinate.js';
  * Abstract class for an event.
  * @constructor
  */
-Blockly.Events.Abstract = function() {
+export interface EventAbstractInstance {
+  workspaceId: string | undefined;
+  group: string;
+  recordUndo: boolean;
+  type?: string;
+  toJson(): Record<string, unknown>;
+  fromJson(json: Record<string, unknown>): void;
+  isNull(): boolean;
+  run(_forward: boolean): void;
+  getEventWorkspace_(): WorkspaceLike;
+  [key: string]: unknown;
+}
+
+export interface EventAbstractConstructor {
+  new (): EventAbstractInstance;
+  prototype: EventAbstractInstance;
+  [key: string]: unknown;
+}
+
+function EventAbstract(this: EventAbstractInstance): void {
   /**
    * The workspace identifier for this event.
    * @type {string|undefined}
@@ -59,8 +79,8 @@ Blockly.Events.Abstract = function() {
  * Encode the event as JSON.
  * @return {!Object} JSON representation.
  */
-Blockly.Events.Abstract.prototype.toJson = function() {
-  var json = {
+EventAbstract.prototype.toJson = function(this: EventAbstractInstance): Record<string, unknown> {
+  var json: Record<string, unknown> = {
     'type': this.type
   };
   if (this.group) {
@@ -73,8 +93,8 @@ Blockly.Events.Abstract.prototype.toJson = function() {
  * Decode the JSON event.
  * @param {!Object} json JSON representation.
  */
-Blockly.Events.Abstract.prototype.fromJson = function(json) {
-  this.group = json['group'];
+EventAbstract.prototype.fromJson = function(this: EventAbstractInstance, json: Record<string, unknown>): void {
+  this.group = String(json['group']);
 };
 
 /**
@@ -83,7 +103,7 @@ Blockly.Events.Abstract.prototype.fromJson = function(json) {
  * indicate that they do not change state.
  * @return {boolean} False if something changed.
  */
-Blockly.Events.Abstract.prototype.isNull = function() {
+EventAbstract.prototype.isNull = function(): boolean {
   return false;
 };
 
@@ -91,7 +111,7 @@ Blockly.Events.Abstract.prototype.isNull = function() {
  * Run an event.
  * @param {boolean} _forward True if run forward, false if run backward (undo).
  */
-Blockly.Events.Abstract.prototype.run = function(_forward) {
+EventAbstract.prototype.run = function(_forward: boolean): void {
   // Defined by subclasses.
 };
 
@@ -101,7 +121,7 @@ Blockly.Events.Abstract.prototype.run = function(_forward) {
  * @throws {Error} if workspace is null.
  * @protected
  */
-Blockly.Events.Abstract.prototype.getEventWorkspace_ = function() {
+EventAbstract.prototype.getEventWorkspace_ = function(this: EventAbstractInstance): WorkspaceLike {
   var workspace = Blockly.Workspace.getById(this.workspaceId);
   if (!workspace) {
     throw Error('Workspace is null. Event must have been generated from real' +
@@ -109,3 +129,6 @@ Blockly.Events.Abstract.prototype.getEventWorkspace_ = function() {
   }
   return workspace;
 };
+
+const EventAbstractExport = EventAbstract as unknown as EventAbstractConstructor;
+Blockly.Events.Abstract = EventAbstractExport;

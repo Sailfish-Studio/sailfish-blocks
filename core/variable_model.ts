@@ -24,6 +24,7 @@
  */
 
 import Blockly from './blockly_namespace.ts';
+import type {WorkspaceLike} from './types.ts';
 import './variable_events.js';
 import '../closure-library/closure/goog/string/string.js';
 
@@ -43,8 +44,33 @@ import '../closure-library/closure/goog/string/string.js';
  * @see {Blockly.FieldVariable}
  * @constructor
  */
-Blockly.VariableModel = function(workspace, name, opt_type, opt_id,
-    opt_isLocal, opt_isCloud) {
+export interface VariableModelInstance {
+  workspace: WorkspaceLike;
+  name: string;
+  type: string;
+  id_: string;
+  isLocal: boolean;
+  isCloud: boolean;
+  getId(): string;
+  [key: string]: unknown;
+}
+
+export interface VariableModelConstructor {
+  new (
+    workspace: WorkspaceLike,
+    name: string,
+    opt_type?: string,
+    opt_id?: string,
+    opt_isLocal?: boolean,
+    opt_isCloud?: boolean
+  ): VariableModelInstance;
+  prototype: VariableModelInstance;
+  compareByName(var1: VariableModelInstance, var2: VariableModelInstance): number;
+  [key: string]: unknown;
+}
+
+function VariableModel(this: VariableModelInstance, workspace: WorkspaceLike, name: string,
+    opt_type?: string, opt_id?: string, opt_isLocal?: boolean, opt_isCloud?: boolean): void {
   /**
    * The workspace the variable is in.
    * @type {!Blockly.Workspace}
@@ -95,7 +121,7 @@ Blockly.VariableModel = function(workspace, name, opt_type, opt_id,
 /**
  * @return {!string} The ID for the variable.
  */
-Blockly.VariableModel.prototype.getId = function() {
+VariableModel.prototype.getId = function(this: VariableModelInstance): string {
   return this.id_;
 };
 
@@ -107,6 +133,9 @@ Blockly.VariableModel.prototype.getId = function() {
  *     and 1 if greater.
  * @package
  */
-Blockly.VariableModel.compareByName = function(var1, var2) {
+VariableModel.compareByName = function(var1: VariableModelInstance, var2: VariableModelInstance): number {
   return Blockly.scratchBlocksUtils.compareStrings(var1.name, var2.name);
 };
+
+const VariableModelExport = VariableModel as unknown as VariableModelConstructor;
+Blockly.VariableModel = VariableModelExport;

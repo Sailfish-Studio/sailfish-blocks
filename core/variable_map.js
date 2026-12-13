@@ -25,7 +25,7 @@
 
 import Blockly from './blockly_namespace.ts';
 import './variable_events.js';
-import './variable_model.js';
+import './variable_model.ts';
 
 /**
  * Class for a variable map.  This contains a dictionary data structure with

@@ -18,8 +18,8 @@
  * limitations under the License.
  */
 
-import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
+import type {ColourCategory} from './blockly_namespace.ts';
 
 Blockly.Colours = {
   // SVG colours: these must be specificed in #RRGGBB style
@@ -148,29 +148,38 @@ Blockly.Colours = {
  * @param {!Object} colours Dictionary of colour properties and new values.
  * @package
  */
-Blockly.Colours.overrideColours = function(colours) {
+Blockly.Colours.overrideColours = function(colours: Record<string, unknown> | null) {
   // Colour overrides provided by the injection
-  if (colours) {
-    for (var colourProperty in colours) {
-      if (colours.hasOwnProperty(colourProperty) &&
-          Blockly.Colours.hasOwnProperty(colourProperty)) {
-        // If a property is in both colours option and Blockly.Colours,
-        // set the Blockly.Colours value to the override.
-        // Override Blockly category color object properties with those
-        // provided.
-        var colourPropertyValue = colours[colourProperty];
-        if (goog.isObject(colourPropertyValue)) {
-          for (var colourSequence in colourPropertyValue) {
-            if (colourPropertyValue.hasOwnProperty(colourSequence) &&
-              Blockly.Colours[colourProperty].hasOwnProperty(colourSequence)) {
-              Blockly.Colours[colourProperty][colourSequence] =
-                  colourPropertyValue[colourSequence];
-            }
+  if (!colours) {
+    return;
+  }
+  for (var colourProperty in colours) {
+    if (!Object.prototype.hasOwnProperty.call(colours, colourProperty) ||
+        !Object.prototype.hasOwnProperty.call(Blockly.Colours, colourProperty)) {
+      continue;
+    }
+    // If a property is in both colours option and Blockly.Colours,
+    // set the Blockly.Colours value to the override.
+    // Override Blockly category color object properties with those provided.
+    var colourPropertyValue = colours[colourProperty];
+    var existing = Blockly.Colours[colourProperty];
+    if (typeof colourPropertyValue === 'object' && colourPropertyValue !== null) {
+      if (typeof existing !== 'object') {
+        continue;
+      }
+      var overrides = colourPropertyValue as Record<string, unknown>;
+      var category = existing as ColourCategory;
+      for (var colourSequence in overrides) {
+        if (Object.prototype.hasOwnProperty.call(overrides, colourSequence) &&
+            Object.prototype.hasOwnProperty.call(category, colourSequence)) {
+          var sequenceValue = overrides[colourSequence];
+          if (typeof sequenceValue === 'string') {
+            category[colourSequence] = sequenceValue;
           }
-        } else {
-          Blockly.Colours[colourProperty] = colourPropertyValue;
         }
       }
+    } else if (typeof colourPropertyValue === 'string' && typeof existing === 'string') {
+      Blockly.Colours[colourProperty] = colourPropertyValue;
     }
   }
 };

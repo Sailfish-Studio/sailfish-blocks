@@ -29,7 +29,7 @@
 import Blockly from '../core/blockly_namespace.ts';
 import type {BlockLike} from '../core/types.ts';
 import type {ContextMenuOption} from '../core/blockly_namespace.ts';
-import '../core/colours.js';
+import '../core/colours.ts';
 import '../core/constants.ts';
 
 Blockly.ScratchBlocks = Blockly.ScratchBlocks || {};

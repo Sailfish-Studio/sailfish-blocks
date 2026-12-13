@@ -21,7 +21,7 @@
 import Blockly from '../core/blockly_namespace.ts';
 import type {BlockLike} from '../core/types.ts';
 import '../core/blocks.ts';
-import '../core/colours.js';
+import '../core/colours.ts';
 import '../core/constants.ts';
 import './vertical_extensions.js';
 

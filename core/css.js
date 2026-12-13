@@ -29,7 +29,7 @@
  */
 
 import Blockly from './blockly_namespace.ts';
-import './colours.js';
+import './colours.ts';
 import '../closure-library/closure/goog/useragent/useragent.js';
 
 Blockly.Css = Blockly.Css || {};

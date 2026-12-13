@@ -24,7 +24,7 @@
  */
 
 import Blockly from './blockly_namespace.ts';
-import './colours.js';
+import './colours.ts';
 
 /**
  * Parse the user-specified options, using reasonable defaults where behaviour

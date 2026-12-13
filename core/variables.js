@@ -32,7 +32,7 @@ import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
 import './blocks.ts';
 import './constants.ts';
-import './variable_model.js';
+import './variable_model.ts';
 import './workspace.js';
 import '../closure-library/closure/goog/string/string.js';
 

@@ -15,7 +15,7 @@ import './core/blockly.js';
 import './core/blocks.ts';
 import './core/bubble.js';
 import './core/bubble_dragger.js';
-import './core/colours.js';
+import './core/colours.ts';
 import './core/comment.js';
 import './core/comment_events.js';
 import './core/connection.js';

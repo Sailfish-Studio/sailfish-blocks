@@ -22,7 +22,15 @@ export interface ColourCategory {
   [key: string]: string;
 }
 
+export type ColourValue =
+  | ColourCategory
+  | string
+  | number
+  | ((colours: unknown) => void)
+  | undefined;
+
 export interface ColoursApi {
+  overrideColours?(colours: unknown): void;
   motion: ColourCategory;
   looks: ColourCategory;
   sounds: ColourCategory;
@@ -32,14 +40,14 @@ export interface ColoursApi {
   pen: ColourCategory;
   operators: ColourCategory;
   data: ColourCategory;
-  dataLists: ColourCategory;
+  dataLists?: ColourCategory;
   more: ColourCategory;
-  math: ColourCategory;
-  colour: ColourCategory;
+  math?: ColourCategory;
+  colour?: ColourCategory;
   text: string;
   textField: string;
   textFieldText: string;
-  [key: string]: ColourCategory | string;
+  [key: string]: ColourValue;
 }
 
 import type {BlockLike, FieldLike} from './types.ts';
@@ -60,6 +68,9 @@ export interface FieldDropdownConstructor {
 export interface EventsApi {
   setGroup(group: boolean): void;
   fire(event: unknown): void;
+  recordUndo: boolean;
+  group_: string;
+  VarCreate: new (variable: unknown) => unknown;
   BlockChange: new (
     block: unknown,
     type: string,
@@ -72,6 +83,18 @@ export interface EventsApi {
 
 export interface XmlApi {
   domToText(dom: Node): string;
+  [key: string]: unknown;
+}
+
+export interface WorkspaceConstructor {
+  new (...args: unknown[]): import('./types.ts').WorkspaceLike;
+  prototype: import('./types.ts').WorkspaceLike;
+  getById(id: string | undefined): import('./types.ts').WorkspaceLike | null;
+  [key: string]: unknown;
+}
+
+export interface UtilsApi {
+  genUid(): string;
   [key: string]: unknown;
 }
 
@@ -136,6 +159,8 @@ export interface BlocklyNamespace {
   Events: EventsApi;
   Xml: XmlApi;
   Variables: VariablesApi;
+  Workspace: WorkspaceConstructor;
+  utils: UtilsApi;
   scratchBlocksUtils: {compareStrings(a: string, b: string): number; [key: string]: unknown};
   Msg: Record<string, string>;
   Blocks: BlocksApi;

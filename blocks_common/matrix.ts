@@ -19,42 +19,35 @@
  */
 
 /**
- * @fileoverview Colour blocks for Blockly.
- * @author fraser@google.com (Neil Fraser)
+ * @fileoverview Matrix blocks for Blockly.
+ * @author khanning@gmail.com (Kreg Hanning)
  */
 
 import Blockly from '../core/blockly_namespace.ts';
+import type {BlockLike} from '../core/types.ts';
 import '../core/blocks.js';
+import '../core/colours.js';
 import '../core/constants.ts';
 
-Blockly.Blocks.colour = Blockly.Blocks.colour || {};
+Blockly.Blocks.matrix = Blockly.Blocks.matrix || {};
 
-/**
- * Pick a random colour.
- * @return {string} #RRGGBB for random colour.
- */
-function randomColour() {
-  var num = Math.floor(Math.random() * Math.pow(2, 24));
-  return '#' + ('00000' + num.toString(16)).substr(-6);
-}
-
-Blockly.Blocks['colour_picker'] = {
+Blockly.Blocks['matrix'] = {
   /**
-   * Block for colour picker.
+   * Block for matrix value.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [
         {
-          "type": "field_colour_slider",
-          "name": "COLOUR",
-          "colour": randomColour()
+          "type": "field_matrix",
+          "name": "MATRIX"
         }
       ],
       "outputShape": Blockly.OUTPUT_SHAPE_ROUND,
-      "output": "Colour"
+      "output": "Number",
+      "extensions": ["colours_pen"]
     });
   }
 };

@@ -24,6 +24,7 @@
  */
 
 import Blockly from '../core/blockly_namespace.ts';
+import type {BlockLike} from '../core/types.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
 import '../core/constants.ts';
@@ -35,7 +36,7 @@ Blockly.Blocks['math_number'] = {
    * Block for generic numeric value.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [
@@ -60,7 +61,7 @@ Blockly.Blocks['math_integer'] = {
    * Block for integer value (no decimal, + or -).
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [
@@ -85,7 +86,7 @@ Blockly.Blocks['math_whole_number'] = {
    * Block for whole number value, no negatives or decimals.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [
@@ -111,7 +112,7 @@ Blockly.Blocks['math_positive_number'] = {
    * Block for positive number value, with decimal.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [
@@ -136,7 +137,7 @@ Blockly.Blocks['math_angle'] = {
    * Block for angle picker.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [

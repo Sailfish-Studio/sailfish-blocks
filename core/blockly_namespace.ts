@@ -65,7 +65,7 @@ export interface FieldDropdownConstructor {
   new (
     menuGenerator: (this: FieldDropdownThis) => unknown,
     validator?: (this: FieldDropdownThis, option: unknown) => unknown
-  ): FieldLike;
+  ): import('./types.ts').FieldBaseInstance;
 }
 
 export interface EventInstanceBase {
@@ -135,7 +135,7 @@ export interface UtilsApi {
   createSvgElement(
     name: string,
     attrs: Record<string, unknown>,
-    parent: Element | null
+    parent?: Element | null
   ): SvgElementWithTooltip;
   addClass(element: Element, className: string): void;
   removeClass(element: Element, className: string): void;
@@ -224,7 +224,29 @@ export interface BlocklyNamespace {
     func: Function
   ): unknown[];
   unbindEvent_(bindData: unknown[]): void;
-  WidgetDiv: {hide(opt_initialized?: boolean): void; [key: string]: unknown};
+  WidgetDiv: {
+    hide(opt_initialized?: boolean): void;
+    hideIfOwner(owner: unknown): void;
+    [key: string]: unknown;
+  };
+  DropDownDiv: {
+    hide(opt_owner?: unknown): void;
+    hideWithoutAnimation(): void;
+    clearContent(): void;
+    getContentDiv(): HTMLElement;
+    setColour(primary: string, tertiary: string): void;
+    setCategory(category: unknown): void;
+    setBoundsElement(bounds: unknown): void;
+    show(
+      owner: unknown,
+      primaryX: number,
+      primaryY: number,
+      secondaryX: number,
+      secondaryY: number,
+      onHide: () => void
+    ): void;
+    [key: string]: unknown;
+  };
   Touch: {clearTouchIdentifier(): void; [key: string]: unknown};
   scratchBlocksUtils: {compareStrings(a: string, b: string): number; [key: string]: unknown};
   Msg: Record<string, string>;

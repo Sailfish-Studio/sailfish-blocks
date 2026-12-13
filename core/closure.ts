@@ -33,6 +33,41 @@ export interface GoogStyle {
   [key: string]: unknown;
 }
 
+export interface GoogMenu {
+  setRightToLeft(rightToLeft: boolean): void;
+  render(container: Element): void;
+  getElement(): HTMLElement;
+  addChild(child: unknown, opt_render?: boolean): void;
+  setAllowAutoFocus(allow: boolean): void;
+  [key: string]: unknown;
+}
+
+export interface GoogMenuItem {
+  setRightToLeft(rightToLeft: boolean): void;
+  setValue(value: unknown): void;
+  setCheckable(checkable: boolean): void;
+  setChecked(checked: boolean): void;
+  getValue(): unknown;
+  [key: string]: unknown;
+}
+
+export interface GoogComponent {
+  EventType: {ACTION: string; [key: string]: unknown};
+  [key: string]: unknown;
+}
+
+export interface GoogEvents {
+  listen(target: unknown, type: string, listener: Function): void;
+  [key: string]: unknown;
+}
+
+export interface GoogUi {
+  Menu: new () => GoogMenu;
+  MenuItem: new (content: unknown) => GoogMenuItem;
+  Component: GoogComponent;
+  [key: string]: unknown;
+}
+
 export interface GoogApi {
   global: GoogGlobal;
   inherits(childCtor: Function, parentCtor: Function): void;
@@ -41,6 +76,10 @@ export interface GoogApi {
   getMsgOrig(str: string, values?: Record<string, string>): string;
   style: GoogStyle;
   math: GoogMath;
+  ui: GoogUi;
+  events: GoogEvents;
+  isArray(value: unknown): value is unknown[];
+  isFunction(value: unknown): boolean;
   dom: GoogDom;
   userAgent: Record<string, unknown>;
   [key: string]: unknown;

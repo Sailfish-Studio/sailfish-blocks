@@ -32,7 +32,7 @@ import './core/field.js';
 import './core/field_angle.js';
 import './core/field_checkbox.ts';
 import './core/field_colour_slider.js';
-import './core/field_dropdown.js';
+import './core/field_dropdown.ts';
 import './core/field_iconmenu.js';
 import './core/field_image.ts';
 import './core/field_label.ts';

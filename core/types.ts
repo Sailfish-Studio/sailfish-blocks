@@ -31,7 +31,9 @@ export interface VariableLike {
 
 export interface WorkspaceLike {
   id: string;
+  scale: number;
   options: WorkspaceOptionsLike;
+  getParentSvg(): SVGElement;
   procedureReturnsEnabled?: boolean;
   getVariablesOfType(type: string): VariableLike[];
   deleteVariableById(id: string): void;
@@ -74,7 +76,7 @@ export interface SvgElementWithTooltip extends SVGElement {
 
 export interface FieldBaseInstance {
   sourceBlock_: BlockLike | null;
-  text_: string;
+  text_: string | null;
   value_: unknown;
   visible_: boolean;
   size_: Size;
@@ -94,6 +96,10 @@ export interface FieldBaseInstance {
   addArgType(type: string): void;
   callValidator(value: unknown): unknown;
   fieldGroup_: SvgElementWithTooltip | null;
+  className_: string;
+  textElement_: SvgElementWithTooltip | null;
+  updateTextNode_(): void;
+  forceRerender(): void;
   [key: string]: unknown;
 }
 
@@ -109,7 +115,7 @@ export interface FieldConstructorBase {
 }
 
 export interface FieldLike {
-  text_: string;
+  text_: string | null;
   getVariable(): VariableLike;
   setValue(value: unknown): void;
   getValue(): unknown;
@@ -151,6 +157,18 @@ export interface BlockLike {
   getInput(name: string): InputLike | null;
   getProcCode(): string;
   getColourSecondary(): string;
+  getColour(): string;
+  getColourTertiary(): string;
+  getColourQuaternary(): string;
+  getCategory(): string;
+  isShadow(): boolean;
+  setShadowColour(colour: string): void;
+  clearShadowColour(): void;
+  render(): void;
+  bumpNeighbours_(): void;
+  RTL: boolean;
+  rendered: boolean;
+  parentBlock_: BlockLike | null;
   getSvgRoot(): Element;
   getRelativeToSurfaceXY(): {x: number; y: number};
   getHeightWidth(): {width: number; height: number};

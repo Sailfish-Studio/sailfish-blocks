@@ -36,7 +36,7 @@ import './events.js';
 import './field_angle.js';
 import './field_checkbox.ts';
 import './field_colour_slider.js';
-import './field_dropdown.js';
+import './field_dropdown.ts';
 import './field_iconmenu.js';
 import './field_image.ts';
 import './field_note.js';

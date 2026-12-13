@@ -19,6 +19,7 @@
  */
 
 import Blockly from '../core/blockly_namespace.ts';
+import type {BlockLike} from '../core/types.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
 import '../core/constants.ts';
@@ -31,7 +32,7 @@ Blockly.Blocks['event_whentouchingobject'] = {
    * Block for when a sprite is touching an object.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.EVENT_WHENTOUCHINGOBJECT,
       "args0": [
@@ -51,7 +52,7 @@ Blockly.Blocks['event_touchingobjectmenu'] = {
    * "Touching [Object]" Block Menu.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [
@@ -74,7 +75,7 @@ Blockly.Blocks['event_whenflagclicked'] = {
    * Block for when flag clicked.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "event_whenflagclicked",
       "message0": Blockly.Msg.EVENT_WHENFLAGCLICKED,
@@ -98,7 +99,7 @@ Blockly.Blocks['event_whenthisspriteclicked'] = {
    * Block for when this sprite clicked.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.EVENT_WHENTHISSPRITECLICKED,
       "category": Blockly.Categories.event,
@@ -113,7 +114,7 @@ Blockly.Blocks['event_whenstageclicked'] = {
    * Block for when the stage is clicked.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.EVENT_WHENSTAGECLICKED,
       "category": Blockly.Categories.event,
@@ -127,7 +128,7 @@ Blockly.Blocks['event_whenbroadcastreceived'] = {
    * Block for when broadcast received.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "event_whenbroadcastreceived",
       "message0": Blockly.Msg.EVENT_WHENBROADCASTRECEIVED,
@@ -150,7 +151,7 @@ Blockly.Blocks['event_whenbackdropswitchesto'] = {
    * Block for when the current backdrop switched to a selected backdrop.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.EVENT_WHENBACKDROPSWITCHESTO,
       "args0": [
@@ -173,7 +174,7 @@ Blockly.Blocks['event_whengreaterthan'] = {
    * Block for when loudness/timer/video motion is greater than the value.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.EVENT_WHENGREATERTHAN,
       "args0": [
@@ -201,7 +202,7 @@ Blockly.Blocks['event_broadcast_menu'] = {
    * Broadcast drop-down menu.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [
@@ -226,7 +227,7 @@ Blockly.Blocks['event_broadcast'] = {
    * Block to send a broadcast.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "event_broadcast",
       "message0": Blockly.Msg.EVENT_BROADCAST,
@@ -247,7 +248,7 @@ Blockly.Blocks['event_broadcastandwait'] = {
    * Block to send a broadcast.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.EVENT_BROADCASTANDWAIT,
       "args0": [
@@ -267,7 +268,7 @@ Blockly.Blocks['event_whenkeypressed'] = {
    * Block to send a broadcast.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "event_whenkeypressed",
       "message0": Blockly.Msg.EVENT_WHENKEYPRESSED,

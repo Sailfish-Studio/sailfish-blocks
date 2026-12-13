@@ -14,8 +14,23 @@ export interface WorkspaceOptionsLike {
   [key: string]: unknown;
 }
 
+export interface VariableLike {
+  name: string;
+  getId(): string;
+  [key: string]: unknown;
+}
+
 export interface WorkspaceLike {
   options: WorkspaceOptionsLike;
+  procedureReturnsEnabled?: boolean;
+  getVariablesOfType(type: string): VariableLike[];
+  deleteVariableById(id: string): void;
+  [key: string]: unknown;
+}
+
+export interface ConnectionLike {
+  targetBlock(): BlockLike | null;
+  isConnected(): boolean;
   [key: string]: unknown;
 }
 
@@ -23,11 +38,15 @@ export interface InputLike {
   appendField(field: unknown, name?: string): InputLike;
   setShadowDom(dom: Element): InputLike;
   setAlign(align: unknown): InputLike;
-  connection: unknown;
+  connection: ConnectionLike | null;
   [key: string]: unknown;
 }
 
 export interface FieldLike {
+  text_: string;
+  getVariable(): VariableLike;
+  setValue(value: unknown): void;
+  getValue(): unknown;
   [key: string]: unknown;
 }
 
@@ -56,7 +75,13 @@ export interface BlockLike {
   setCategory(category: unknown): void;
   setCheckboxInFlyout(value: boolean): void;
   addArgType(type: string): void;
-  getField(name: string): FieldLike | null;
+  setColourFromRawValues_(primary: string, secondary: string, tertiary: string, quaternary: string): void;
+  getField(name: string): FieldLike;
+  mutationToDom(): Element;
+  isCollapsed(): boolean;
+  isInFlyout: boolean;
+  nextConnection: ConnectionLike | null;
   getInput(name: string): InputLike | null;
+  getProcCode(): string;
   [key: string]: unknown;
 }

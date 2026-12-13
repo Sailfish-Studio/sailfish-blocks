@@ -42,28 +42,86 @@ export interface ColoursApi {
   [key: string]: ColourCategory | string;
 }
 
+import type {BlockLike, FieldLike} from './types.ts';
+
+export interface FieldDropdownThis {
+  sourceBlock_: BlockLike;
+  setValue(value: unknown): void;
+  [key: string]: unknown;
+}
+
+export interface FieldDropdownConstructor {
+  new (
+    menuGenerator: (this: FieldDropdownThis) => unknown,
+    validator?: (this: FieldDropdownThis, option: unknown) => unknown
+  ): FieldLike;
+}
+
+export interface EventsApi {
+  setGroup(group: boolean): void;
+  fire(event: unknown): void;
+  BlockChange: new (
+    block: unknown,
+    type: string,
+    name: string | null,
+    oldValue: unknown,
+    newValue: unknown
+  ) => unknown;
+  [key: string]: unknown;
+}
+
+export interface XmlApi {
+  domToText(dom: Node): string;
+  [key: string]: unknown;
+}
+
+export interface VariablesApi {
+  renameVariable(workspace: unknown, variable: unknown): void;
+  [key: string]: unknown;
+}
+
+export interface DataConstantsApi {
+  VARIABLE_OPTION_CALLBACK_FACTORY(block: BlockLike, id: string, fieldName: string): () => void;
+  RENAME_OPTION_CALLBACK_FACTORY(block: BlockLike, fieldName: string): () => void;
+  DELETE_OPTION_CALLBACK_FACTORY(block: BlockLike, fieldName: string): () => void;
+  [key: string]: unknown;
+}
+
 export interface ExtensionsApi {
   register(name: string, extension: unknown): void;
+  registerMixin(name: string, mixin: unknown): void;
+  [key: string]: unknown;
+}
+
+export interface ContextMenuOption {
+  text?: string;
+  callback?: () => void;
   [key: string]: unknown;
 }
 
 export interface ProceduresApi {
-  makeEditOption(block: unknown): unknown;
-  makeChangeTypeOption(block: unknown): unknown;
+  makeEditOption(block: unknown): ContextMenuOption;
+  makeChangeTypeOption(block: unknown): ContextMenuOption;
   deleteProcedureDefCallback(procCode: string, rootBlock: unknown): boolean;
   USER_CAN_CHANGE_CALL_TYPE: boolean;
   [key: string]: unknown;
 }
 
+export interface VerticalExtensionsApi {
+  [key: string]: unknown;
+  colourHelper(category: string): unknown;
+  registerAll(): void;
+}
+
 export interface ScratchBlocksApi {
   [key: string]: unknown;
-  VerticalExtensions: Record<string, unknown>;
+  VerticalExtensions: VerticalExtensionsApi;
   ProcedureUtils: Record<string, unknown>;
 }
 
 export interface ConstantsApi {
   [key: string]: unknown;
-  Data: Record<string, unknown>;
+  Data: DataConstantsApi;
 }
 
 export interface FieldIconMenuConstructor {
@@ -73,6 +131,11 @@ export interface FieldIconMenuConstructor {
 export interface BlocklyNamespace {
   [key: string]: unknown;
   FieldIconMenu: FieldIconMenuConstructor;
+  FieldDropdown: FieldDropdownConstructor;
+  Events: EventsApi;
+  Xml: XmlApi;
+  Variables: VariablesApi;
+  scratchBlocksUtils: {compareStrings(a: string, b: string): number; [key: string]: unknown};
   Msg: Record<string, string>;
   Blocks: BlocksApi;
   ScratchMsgs: ScratchMsgsApi;

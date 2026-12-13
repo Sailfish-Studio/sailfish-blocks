@@ -19,6 +19,7 @@
  */
 
 import Blockly from '../core/blockly_namespace.ts';
+import type {BlockLike} from '../core/types.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
 import './vertical_extensions.js';
@@ -31,7 +32,7 @@ Blockly.Blocks['control_forever'] = {
    * https://blockly-demo.appspot.com/static/demos/blockfactory/index.html#5eke39
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "control_forever",
       "message0": Blockly.Msg.CONTROL_FOREVER,
@@ -66,7 +67,7 @@ Blockly.Blocks['control_repeat'] = {
    * https://blockly-demo.appspot.com/static/demos/blockfactory/index.html#so57n9
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "control_repeat",
       "message0": Blockly.Msg.CONTROL_REPEAT,
@@ -106,7 +107,7 @@ Blockly.Blocks['control_if'] = {
    * Block for if-then.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "type": "control_if",
       "message0": Blockly.Msg.CONTROL_IF,
@@ -135,7 +136,7 @@ Blockly.Blocks['control_if_else'] = {
    * Block for if-else.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "type": "control_if_else",
       "message0": Blockly.Msg.CONTROL_IF,
@@ -172,7 +173,7 @@ Blockly.Blocks['control_stop'] = {
    * Block for stop all scripts.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     var ALL_SCRIPTS = 'all';
     var THIS_SCRIPT = 'this script';
     var OTHER_SCRIPTS = 'other scripts in sprite';
@@ -212,12 +213,12 @@ Blockly.Blocks['control_stop'] = {
     );
     this.setPreviousStatement(true);
   },
-  mutationToDom: function() {
+  mutationToDom: function(this: BlockLike) {
     var container = document.createElement('mutation');
-    container.setAttribute('hasnext', this.nextConnection != null);
+    container.setAttribute('hasnext', String(this.nextConnection != null));
     return container;
   },
-  domToMutation: function(xmlElement) {
+  domToMutation: function(this: BlockLike, xmlElement: Element) {
     var hasNext = (xmlElement.getAttribute('hasnext') == 'true');
     this.setNextStatement(hasNext);
   }
@@ -228,7 +229,7 @@ Blockly.Blocks['control_wait'] = {
    * Block to wait (pause) stack.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "control_wait",
       "message0": Blockly.Msg.CONTROL_WAIT,
@@ -249,7 +250,7 @@ Blockly.Blocks['control_wait_until'] = {
    * Block to wait until a condition becomes true.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.CONTROL_WAITUNTIL,
       "args0": [
@@ -270,7 +271,7 @@ Blockly.Blocks['control_repeat_until'] = {
    * Block to repeat until a condition becomes true.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.CONTROL_REPEATUNTIL,
       "message1": "%1",
@@ -310,7 +311,7 @@ Blockly.Blocks['control_while'] = {
    * Block to repeat until a condition becomes false.
    * (This is an obsolete "hacked" block, for compatibility with 2.0.)
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.CONTROL_WHILE,
       "message1": "%1",
@@ -351,7 +352,7 @@ Blockly.Blocks['control_for_each'] = {
    * compatibility with Scratch 2.0 projects.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "type": "control_for_each",
       "message0": Blockly.Msg.CONTROL_FOREACH,
@@ -383,7 +384,7 @@ Blockly.Blocks['control_start_as_clone'] = {
    * Block for "when I start as a clone" hat.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "control_start_as_clone",
       "message0": Blockly.Msg.CONTROL_STARTASCLONE,
@@ -400,7 +401,7 @@ Blockly.Blocks['control_create_clone_of_menu'] = {
    * Create-clone drop-down menu.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": "%1",
       "args0": [
@@ -422,7 +423,7 @@ Blockly.Blocks['control_create_clone_of'] = {
    * Block for "create clone of..."
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "control_start_as_clone",
       "message0": Blockly.Msg.CONTROL_CREATECLONEOF,
@@ -443,7 +444,7 @@ Blockly.Blocks['control_delete_this_clone'] = {
    * Block for "delete this clone."
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.CONTROL_DELETETHISCLONE,
       "args0": [
@@ -460,7 +461,7 @@ Blockly.Blocks['control_get_counter'] = {
    * implemented for compatibility with Scratch 2.0 projects.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.CONTROL_COUNTER,
       "category": Blockly.Categories.control,
@@ -475,7 +476,7 @@ Blockly.Blocks['control_incr_counter'] = {
    * implemented for compatibility with Scratch 2.0 projects.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.CONTROL_INCRCOUNTER,
       "category": Blockly.Categories.control,
@@ -490,7 +491,7 @@ Blockly.Blocks['control_clear_counter'] = {
    * implemented for compatibility with Scratch 2.0 projects.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.CONTROL_CLEARCOUNTER,
       "category": Blockly.Categories.control,
@@ -513,7 +514,7 @@ Blockly.Blocks['control_all_at_once'] = {
    * "all at once".
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "message0": Blockly.Msg.CONTROL_ALLATONCE,
       "message1": "%1", // Statement

@@ -27,6 +27,8 @@
  */
 
 import Blockly from '../core/blockly_namespace.ts';
+import type {BlockLike} from '../core/types.ts';
+import type {ContextMenuOption} from '../core/blockly_namespace.ts';
 import '../core/colours.js';
 import '../core/constants.ts';
 
@@ -41,27 +43,30 @@ Blockly.ScratchBlocks.VerticalExtensions = Blockly.ScratchBlocks.VerticalExtensi
  * @return {function} An extension function that sets colours based on the given
  *     category.
  */
-Blockly.ScratchBlocks.VerticalExtensions.colourHelper = function(category) {
-  var colours = Blockly.Colours[category];
-  if (!(colours && colours.primary && colours.secondary && colours.tertiary &&
-    colours.quaternary)) {
+Blockly.ScratchBlocks.VerticalExtensions.colourHelper = function(category: string) {
+  const colours = Blockly.Colours[category];
+  if (typeof colours !== 'object' || !colours.primary || !colours.secondary ||
+      !colours.tertiary || !colours.quaternary) {
     throw new Error('Could not find colours for category "' + category + '"');
   }
+  const primary = colours.primary;
+  const secondary = colours.secondary;
+  const tertiary = colours.tertiary;
+  const quaternary = colours.quaternary;
   /**
    * Set the primary, secondary, tertiary, and quaternary colours on this block for
    * the given category.
    * @this {Blockly.Block}
    */
-  return function() {
-    this.setColourFromRawValues_(colours.primary, colours.secondary,
-        colours.tertiary, colours.quaternary);
+  return function(this: BlockLike) {
+    this.setColourFromRawValues_(primary, secondary, tertiary, quaternary);
   };
 };
 
 /**
  * Extension to set the colours of a text field, which are all the same.
  */
-Blockly.ScratchBlocks.VerticalExtensions.COLOUR_TEXTFIELD = function() {
+Blockly.ScratchBlocks.VerticalExtensions.COLOUR_TEXTFIELD = function(this: BlockLike) {
   this.setColourFromRawValues_(Blockly.Colours.textField,
       Blockly.Colours.textField, Blockly.Colours.textField,
       Blockly.Colours.textField);
@@ -74,7 +79,7 @@ Blockly.ScratchBlocks.VerticalExtensions.COLOUR_TEXTFIELD = function() {
  * @this {Blockly.Block}
  * @readonly
  */
-Blockly.ScratchBlocks.VerticalExtensions.SHAPE_STATEMENT = function() {
+Blockly.ScratchBlocks.VerticalExtensions.SHAPE_STATEMENT = function(this: BlockLike) {
   this.setInputsInline(true);
   this.setPreviousStatement(true, null);
   this.setNextStatement(true, null);
@@ -87,7 +92,7 @@ Blockly.ScratchBlocks.VerticalExtensions.SHAPE_STATEMENT = function() {
  * @this {Blockly.Block}
  * @readonly
  */
-Blockly.ScratchBlocks.VerticalExtensions.SHAPE_HAT = function() {
+Blockly.ScratchBlocks.VerticalExtensions.SHAPE_HAT = function(this: BlockLike) {
   this.setInputsInline(true);
   this.setNextStatement(true, null);
 };
@@ -99,7 +104,7 @@ Blockly.ScratchBlocks.VerticalExtensions.SHAPE_HAT = function() {
  * @this {Blockly.Block}
  * @readonly
  */
-Blockly.ScratchBlocks.VerticalExtensions.SHAPE_END = function() {
+Blockly.ScratchBlocks.VerticalExtensions.SHAPE_END = function(this: BlockLike) {
   this.setInputsInline(true);
   this.setPreviousStatement(true, null);
 };
@@ -111,7 +116,7 @@ Blockly.ScratchBlocks.VerticalExtensions.SHAPE_END = function() {
  * @this {Blockly.Block}
  * @readonly
  */
-Blockly.ScratchBlocks.VerticalExtensions.OUTPUT_NUMBER = function() {
+Blockly.ScratchBlocks.VerticalExtensions.OUTPUT_NUMBER = function(this: BlockLike) {
   this.setInputsInline(true);
   this.setOutputShape(Blockly.OUTPUT_SHAPE_ROUND);
   this.setOutput(true, 'Number');
@@ -124,7 +129,7 @@ Blockly.ScratchBlocks.VerticalExtensions.OUTPUT_NUMBER = function() {
  * @this {Blockly.Block}
  * @readonly
  */
-Blockly.ScratchBlocks.VerticalExtensions.OUTPUT_STRING = function() {
+Blockly.ScratchBlocks.VerticalExtensions.OUTPUT_STRING = function(this: BlockLike) {
   this.setInputsInline(true);
   this.setOutputShape(Blockly.OUTPUT_SHAPE_ROUND);
   this.setOutput(true, 'String');
@@ -137,7 +142,7 @@ Blockly.ScratchBlocks.VerticalExtensions.OUTPUT_STRING = function() {
  * @this {Blockly.Block}
  * @readonly
  */
-Blockly.ScratchBlocks.VerticalExtensions.OUTPUT_BOOLEAN = function() {
+Blockly.ScratchBlocks.VerticalExtensions.OUTPUT_BOOLEAN = function(this: BlockLike) {
   this.setInputsInline(true);
   this.setOutputShape(Blockly.OUTPUT_SHAPE_HEXAGONAL);
   this.setOutput(true, 'Boolean');
@@ -158,34 +163,36 @@ Blockly.ScratchBlocks.VerticalExtensions.PROCEDURE_DEF_CONTEXTMENU = {
    * @param {!Array.<!Object>} menuOptions List of menu options to edit.
    * @this Blockly.Block
    */
-  customContextMenu: function(menuOptions) {
+  customContextMenu: function(this: BlockLike, menuOptions: ContextMenuOption[]) {
     // Add the edit option at the end.
     menuOptions.push(Blockly.Procedures.makeEditOption(this));
 
     // Find the delete option and update its callback to be specific to
     // functions.
-    for (var i = 0, option; option = menuOptions[i]; i++) {
-      if (option.text == Blockly.Msg.DELETE_BLOCK) {
-        var input = this.getInput('custom_block');
-        // this is the root block, not the shadow block.
-        if (input && input.connection && input.connection.targetBlock()) {
-          var procCode = input.connection.targetBlock().getProcCode();
-        } else {
-          return;
-        }
-        var rootBlock = this;
-        option.callback = function() {
-          var didDelete = Blockly.Procedures.deleteProcedureDefCallback(
-              procCode, rootBlock);
-          if (!didDelete) {
-            alert(Blockly.Msg.PROCEDURE_USED);
-          }
-        };
+    for (let i = 0; i < menuOptions.length; i++) {
+      const option = menuOptions[i];
+      if (!option || option.text != Blockly.Msg.DELETE_BLOCK) {
+        continue;
       }
+      const input = this.getInput('custom_block');
+      // this is the root block, not the shadow block.
+      const target = input && input.connection && input.connection.targetBlock();
+      if (!target) {
+        return;
+      }
+      var procCode = target.getProcCode();
+      option.callback = () => {
+        var didDelete = Blockly.Procedures.deleteProcedureDefCallback(
+            procCode, this);
+        if (!didDelete) {
+          alert(Blockly.Msg.PROCEDURE_USED);
+        }
+      };
     }
     // Find and remove the duplicate option
-    for (var i = 0, option; option = menuOptions[i]; i++) {
-      if (option.text == Blockly.Msg.DUPLICATE) {
+    for (let i = 0; i < menuOptions.length; i++) {
+      const option = menuOptions[i];
+      if (option && option.text == Blockly.Msg.DUPLICATE) {
         menuOptions.splice(i, 1);
         break;
       }
@@ -208,7 +215,7 @@ Blockly.ScratchBlocks.VerticalExtensions.PROCEDURE_CALL_CONTEXTMENU = {
    * @param {!Array.<!Object>} menuOptions List of menu options to edit.
    * @this Blockly.Block
    */
-  customContextMenu: function(menuOptions) {
+  customContextMenu: function(this: BlockLike, menuOptions: ContextMenuOption[]) {
     menuOptions.push(Blockly.Procedures.makeEditOption(this));
     if (
       !this.isInFlyout &&
@@ -220,15 +227,15 @@ Blockly.ScratchBlocks.VerticalExtensions.PROCEDURE_CALL_CONTEXTMENU = {
   }
 };
 
-Blockly.ScratchBlocks.VerticalExtensions.FROM_EXTENSION = function() {
+Blockly.ScratchBlocks.VerticalExtensions.FROM_EXTENSION = function(this: BlockLike) {
   this.isFromExtension = true;
 };
 
-Blockly.ScratchBlocks.VerticalExtensions.DEFAULT_EXTENSION_COLORS = function() {
+Blockly.ScratchBlocks.VerticalExtensions.DEFAULT_EXTENSION_COLORS = function(this: BlockLike) {
   this.usesDefaultExtensionColors = true;
 };
 
-Blockly.ScratchBlocks.VerticalExtensions.SCRATCH_EXTENSION = function() {
+Blockly.ScratchBlocks.VerticalExtensions.SCRATCH_EXTENSION = function(this: BlockLike) {
   this.isScratchExtension = true;
 };
 
@@ -237,12 +244,11 @@ Blockly.ScratchBlocks.VerticalExtensions.SCRATCH_EXTENSION = function() {
  * @package
  */
 Blockly.ScratchBlocks.VerticalExtensions.registerAll = function() {
-  var categoryNames =
+  var categoryNames: string[] =
       ['control', 'data', 'data_lists', 'sounds', 'motion', 'looks', 'event',
         'sensing', 'pen', 'operators', 'more'];
   // Register functions for all category colours.
-  for (var i = 0; i < categoryNames.length; i++) {
-    var name = categoryNames[i];
+  for (const name of categoryNames) {
     Blockly.Extensions.register('colours_' + name,
         Blockly.ScratchBlocks.VerticalExtensions.colourHelper(name));
   }

@@ -26,7 +26,7 @@
 import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
 import './bubble.js';
-import './comment_events.js';
+import './comment_events.ts';
 import './workspace_comment_svg.js';
 import '../closure-library/closure/goog/math/coordinate.js';
 import '../closure-library/closure/goog/asserts/asserts.js';

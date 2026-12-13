@@ -17,7 +17,7 @@ import './core/bubble.js';
 import './core/bubble_dragger.js';
 import './core/colours.ts';
 import './core/comment.js';
-import './core/comment_events.js';
+import './core/comment_events.ts';
 import './core/connection.js';
 import './core/connection_db.js';
 import './core/constants.ts';

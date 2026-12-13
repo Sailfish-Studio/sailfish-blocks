@@ -138,6 +138,10 @@ export interface EventsApi {
   CREATE: string;
   DELETE: string;
   MOVE: string;
+  COMMENT_CHANGE: string;
+  COMMENT_CREATE: string;
+  COMMENT_DELETE: string;
+  COMMENT_MOVE: string;
   getDescendantIds_(block: BlockLike): string[];
   isEnabled(): boolean;
   BlockChange: new (
@@ -248,6 +252,7 @@ export interface BlocklyNamespace {
   Xml: XmlApi;
   Variables: VariablesApi;
   Workspace: WorkspaceConstructor;
+  ScratchBlockComment: new (...args: unknown[]) => object;
   PREVIOUS_STATEMENT: number;
   utils: UtilsApi;
   Tooltip: TooltipApi;

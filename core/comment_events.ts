@@ -23,8 +23,12 @@
  * @author fenichel@google.com (Rachel Fenichel)
  */
 
-import goog from '../closure-library/closure/goog/base.js';
+import goog from './closure.ts';
 import Blockly from './blockly_namespace.ts';
+import {defineClass, inherits} from './closure.ts';
+import type {CommentLike} from './types.ts';
+import type {EventConstructorBase, EventInstanceBase} from './blockly_namespace.ts';
+import type {GoogCoordinate} from './closure.ts';
 import './events.js';
 import './events_abstract.ts';
 import '../closure-library/closure/goog/math/coordinate.js';
@@ -36,7 +40,21 @@ import '../closure-library/closure/goog/math/coordinate.js';
  * @extends {Blockly.Events.Abstract}
  * @constructor
  */
-Blockly.Events.CommentBase = function(comment) {
+export interface CommentBaseInstance extends EventInstanceBase {
+  commentId: string;
+  blockId: string | null;
+  getComment_(): CommentLike | null;
+}
+
+interface CommentBaseConstructor extends EventConstructorBase<CommentBaseInstance> {
+  new (comment: CommentLike): CommentBaseInstance;
+  prototype: CommentBaseInstance;
+}
+
+/**
+ * Abstract class for a comment event.
+ */
+function CommentBase(this: CommentBaseInstance, comment: CommentLike): void {
   /**
    * The ID of the comment this event pertains to.
    * @type {string}
@@ -69,15 +87,27 @@ Blockly.Events.CommentBase = function(comment) {
    * @type {boolean}
    */
   this.recordUndo = Blockly.Events.recordUndo;
-};
-goog.inherits(Blockly.Events.CommentBase, Blockly.Events.Abstract);
+}
+
+const CommentBaseClass = defineClass<CommentBaseConstructor>(CommentBase);
+inherits(CommentBaseClass, Blockly.Events.Abstract);
+Blockly.Events.CommentBase = CommentBaseClass;
+
+interface CommentBasePrototype {
+  constructor: {call(thisArg: unknown, comment?: CommentLike): void};
+  toJson(this: CommentBaseInstance): Record<string, unknown>;
+  fromJson(this: CommentBaseInstance, json: Record<string, unknown>): void;
+  getComment_(this: CommentBaseInstance): CommentLike | null;
+}
+
+const CommentBaseProto = CommentBaseClass.prototype as unknown as CommentBasePrototype;
 
 /**
  * Encode the event as JSON.
  * @return {!Object} JSON representation.
  */
-Blockly.Events.CommentBase.prototype.toJson = function() {
-  var json = {
+CommentBaseClass.prototype.toJson = function(this: CommentBaseInstance): Record<string, unknown> {
+  var json: Record<string, unknown> = {
     'type': this.type
   };
   if (this.group) {
@@ -96,10 +126,10 @@ Blockly.Events.CommentBase.prototype.toJson = function() {
  * Decode the JSON event.
  * @param {!Object} json JSON representation.
  */
-Blockly.Events.CommentBase.prototype.fromJson = function(json) {
-  this.commentId = json['commentId'];
-  this.group = json['group'];
-  this.blockId = json['blockId'];
+CommentBaseClass.prototype.fromJson = function(this: CommentBaseInstance, json: Record<string, unknown>): void {
+  this.commentId = String(json['commentId']);
+  this.group = String(json['group']);
+  this.blockId = json['blockId'] as string | null;
 };
 
 /**
@@ -108,7 +138,7 @@ Blockly.Events.CommentBase.prototype.fromJson = function(json) {
  *     The comment this event pertains to, or null if it no longer exists.
  * @private
  */
-Blockly.Events.CommentBase.prototype.getComment_ = function() {
+CommentBaseClass.prototype.getComment_ = function(this: CommentBaseInstance): CommentLike | null {
   var workspace = this.getEventWorkspace_();
   return workspace.getCommentById(this.commentId);
 };
@@ -128,28 +158,46 @@ Blockly.Events.CommentBase.prototype.getComment_ = function() {
  * @extends {Blockly.Events.CommentBase}
  * @constructor
  */
-Blockly.Events.CommentChange = function(comment, oldContents, newContents) {
+export interface CommentChangeInstance extends CommentBaseInstance {
+  oldContents_: Record<string, unknown>;
+  newContents_: Record<string, unknown>;
+}
+
+interface CommentChangeConstructor extends EventConstructorBase<CommentChangeInstance> {
+  new (comment: CommentLike | null, oldContents: Record<string, unknown>,
+       newContents: Record<string, unknown>): CommentChangeInstance;
+  prototype: CommentChangeInstance;
+}
+
+/**
+ * Class for a comment change event.
+ */
+function CommentChange(this: CommentChangeInstance, comment: CommentLike | null,
+    oldContents: Record<string, unknown>, newContents: Record<string, unknown>): void {
   if (!comment) {
     return;  // Blank event to be populated by fromJson.
   }
-  Blockly.Events.CommentChange.superClass_.constructor.call(this, comment);
+  CommentBaseProto.constructor.call(this, comment);
   this.oldContents_ = oldContents;
   this.newContents_ = newContents;
-};
-goog.inherits(Blockly.Events.CommentChange, Blockly.Events.CommentBase);
+}
+
+const CommentChangeClass = defineClass<CommentChangeConstructor>(CommentChange);
+inherits(CommentChangeClass, CommentBaseClass);
+Blockly.Events.CommentChange = CommentChangeClass;
 
 /**
  * Type of this event.
  * @type {string}
  */
-Blockly.Events.CommentChange.prototype.type = Blockly.Events.COMMENT_CHANGE;
+CommentChangeClass.prototype.type = Blockly.Events.COMMENT_CHANGE;
 
 /**
  * Encode the event as JSON.
  * @return {!Object} JSON representation.
  */
-Blockly.Events.CommentChange.prototype.toJson = function() {
-  var json = Blockly.Events.CommentChange.superClass_.toJson.call(this);
+CommentChangeClass.prototype.toJson = function(this: CommentChangeInstance): Record<string, unknown> {
+  var json = CommentBaseProto.toJson.call(this);
   json['newContents'] = this.newContents_;
   return json;
 };
@@ -158,16 +206,16 @@ Blockly.Events.CommentChange.prototype.toJson = function() {
  * Decode the JSON event.
  * @param {!Object} json JSON representation.
  */
-Blockly.Events.CommentChange.prototype.fromJson = function(json) {
-  Blockly.Events.CommentChange.superClass_.fromJson.call(this, json);
-  this.newContents_ = json['newValue'];
+CommentChangeClass.prototype.fromJson = function(this: CommentChangeInstance, json: Record<string, unknown>): void {
+  CommentBaseProto.fromJson.call(this, json);
+  this.newContents_ = (json['newValue'] ?? {}) as Record<string, unknown>;
 };
 
 /**
  * Does this event record any change of state?
  * @return {boolean} False if something changed.
  */
-Blockly.Events.CommentChange.prototype.isNull = function() {
+CommentChangeClass.prototype.isNull = function(this: CommentChangeInstance): boolean {
   return this.oldContents_ == this.newContents_;
 };
 
@@ -175,7 +223,7 @@ Blockly.Events.CommentChange.prototype.isNull = function() {
  * Run a change event.
  * @param {boolean} forward True if run forward, false if run backward (undo).
  */
-Blockly.Events.CommentChange.prototype.run = function(forward) {
+CommentChangeClass.prototype.run = function(this: CommentChangeInstance, forward: boolean): void {
   var comment = this.getComment_();
   if (!comment) {
     console.warn('Can\'t change non-existent comment: ' + this.commentId);
@@ -183,14 +231,15 @@ Blockly.Events.CommentChange.prototype.run = function(forward) {
   }
   var contents = forward ? this.newContents_ : this.oldContents_;
 
-  if (contents.hasOwnProperty('minimized')) {
-    comment.setMinimized(contents.minimized);
+  if (Object.prototype.hasOwnProperty.call(contents, 'minimized')) {
+    comment.setMinimized(!!contents['minimized']);
   }
-  if (contents.hasOwnProperty('width') && contents.hasOwnProperty('height')) {
-    comment.setSize(contents.width, contents.height);
+  if (Object.prototype.hasOwnProperty.call(contents, 'width') &&
+      Object.prototype.hasOwnProperty.call(contents, 'height')) {
+    comment.setSize(Number(contents['width']), Number(contents['height']));
   }
-  if (contents.hasOwnProperty('text')) {
-    comment.setText(contents.text);
+  if (Object.prototype.hasOwnProperty.call(contents, 'text')) {
+    comment.setText(String(contents['text']));
   }
 };
 
@@ -203,11 +252,28 @@ Blockly.Events.CommentChange.prototype.run = function(forward) {
  * @extends {Blockly.Events.CommentBase}
  * @constructor
  */
-Blockly.Events.CommentCreate = function(comment) {
+export interface CommentCreateInstance extends CommentBaseInstance {
+  text: string;
+  xy: GoogCoordinate;
+  width: number;
+  height: number;
+  minimized: boolean;
+  xml: Element;
+}
+
+interface CommentCreateConstructor extends EventConstructorBase<CommentCreateInstance> {
+  new (comment: CommentLike | null): CommentCreateInstance;
+  prototype: CommentCreateInstance;
+}
+
+/**
+ * Class for a comment creation event.
+ */
+function CommentCreate(this: CommentCreateInstance, comment: CommentLike | null): void {
   if (!comment) {
     return;  // Blank event to be populated by fromJson.
   }
-  Blockly.Events.CommentCreate.superClass_.constructor.call(this, comment);
+  CommentBaseProto.constructor.call(this, comment);
 
   /**
    * The text content of this comment.
@@ -242,14 +308,17 @@ Blockly.Events.CommentCreate = function(comment) {
   this.minimized = comment.isMinimized() || false;
 
   this.xml = comment.toXmlWithXY();
-};
-goog.inherits(Blockly.Events.CommentCreate, Blockly.Events.CommentBase);
+}
+
+const CommentCreateClass = defineClass<CommentCreateConstructor>(CommentCreate);
+inherits(CommentCreateClass, CommentBaseClass);
+Blockly.Events.CommentCreate = CommentCreateClass;
 
 /**
  * Type of this event.
  * @type {string}
  */
-Blockly.Events.CommentCreate.prototype.type = Blockly.Events.COMMENT_CREATE;
+CommentCreateClass.prototype.type = Blockly.Events.COMMENT_CREATE;
 
 /**
  * Encode the event as JSON.
@@ -257,8 +326,8 @@ Blockly.Events.CommentCreate.prototype.type = Blockly.Events.COMMENT_CREATE;
  * serialization.
  * @return {!Object} JSON representation.
  */
-Blockly.Events.CommentCreate.prototype.toJson = function() {
-  var json = Blockly.Events.CommentCreate.superClass_.toJson.call(this);
+CommentCreateClass.prototype.toJson = function(this: CommentCreateInstance): Record<string, unknown> {
+  var json = CommentBaseProto.toJson.call(this);
   json['xml'] = Blockly.Xml.domToText(this.xml);
   return json;
 };
@@ -267,16 +336,17 @@ Blockly.Events.CommentCreate.prototype.toJson = function() {
  * Decode the JSON event.
  * @param {!Object} json JSON representation.
  */
-Blockly.Events.CommentCreate.prototype.fromJson = function(json) {
-  Blockly.Events.CommentCreate.superClass_.fromJson.call(this, json);
-  this.xml = Blockly.Xml.textToDom('<xml>' + json['xml'] + '</xml>').firstChild;
+CommentCreateClass.prototype.fromJson = function(this: CommentCreateInstance, json: Record<string, unknown>): void {
+  CommentBaseProto.fromJson.call(this, json);
+  var dom = Blockly.Xml.textToDom('<xml>' + String(json['xml']) + '</xml>');
+  this.xml = dom.firstElementChild as Element;
 };
 
 /**
  * Run a creation event.
  * @param {boolean} forward True if run forward, false if run backward (undo).
  */
-Blockly.Events.CommentCreate.prototype.run = function(forward) {
+CommentCreateClass.prototype.run = function(this: CommentCreateInstance, forward: boolean): void {
   if (forward) {
     var workspace = this.getEventWorkspace_();
     if (this.blockId) {
@@ -307,11 +377,28 @@ Blockly.Events.CommentCreate.prototype.run = function(forward) {
  * @extends {Blockly.Events.CommentBase}
  * @constructor
  */
-Blockly.Events.CommentDelete = function(comment) {
+export interface CommentDeleteInstance extends CommentBaseInstance {
+  text: string;
+  xy: GoogCoordinate;
+  width: number;
+  height: number;
+  minimized: boolean;
+  xml: Element;
+}
+
+interface CommentDeleteConstructor extends EventConstructorBase<CommentDeleteInstance> {
+  new (comment: CommentLike | null): CommentDeleteInstance;
+  prototype: CommentDeleteInstance;
+}
+
+/**
+ * Class for a comment deletion event.
+ */
+function CommentDelete(this: CommentDeleteInstance, comment: CommentLike | null): void {
   if (!comment) {
     return;  // Blank event to be populated by fromJson.
   }
-  Blockly.Events.CommentDelete.superClass_.constructor.call(this, comment);
+  CommentBaseProto.constructor.call(this, comment);
   this.xy = comment.getXY();
   this.minimized = comment.isMinimized() || false;
   this.text = comment.getText();
@@ -320,14 +407,17 @@ Blockly.Events.CommentDelete = function(comment) {
   this.width = hw.width;
 
   this.xml = comment.toXmlWithXY();
-};
-goog.inherits(Blockly.Events.CommentDelete, Blockly.Events.CommentBase);
+}
+
+const CommentDeleteClass = defineClass<CommentDeleteConstructor>(CommentDelete);
+inherits(CommentDeleteClass, CommentBaseClass);
+Blockly.Events.CommentDelete = CommentDeleteClass;
 
 /**
  * Type of this event.
  * @type {string}
  */
-Blockly.Events.CommentDelete.prototype.type = Blockly.Events.COMMENT_DELETE;
+CommentDeleteClass.prototype.type = Blockly.Events.COMMENT_DELETE;
 
 /**
  * Encode the event as JSON.
@@ -335,8 +425,8 @@ Blockly.Events.CommentDelete.prototype.type = Blockly.Events.COMMENT_DELETE;
  * serialization.
  * @return {!Object} JSON representation.
  */
-Blockly.Events.CommentDelete.prototype.toJson = function() {
-  var json = Blockly.Events.CommentDelete.superClass_.toJson.call(this);
+CommentDeleteClass.prototype.toJson = function(this: CommentDeleteInstance): Record<string, unknown> {
+  var json = CommentBaseProto.toJson.call(this);
   return json;
 };
 
@@ -344,15 +434,15 @@ Blockly.Events.CommentDelete.prototype.toJson = function() {
  * Decode the JSON event.
  * @param {!Object} json JSON representation.
  */
-Blockly.Events.CommentDelete.prototype.fromJson = function(json) {
-  Blockly.Events.CommentDelete.superClass_.fromJson.call(this, json);
+CommentDeleteClass.prototype.fromJson = function(this: CommentDeleteInstance, json: Record<string, unknown>): void {
+  CommentBaseProto.fromJson.call(this, json);
 };
 
 /**
  * Run a creation event.
  * @param {boolean} forward True if run forward, false if run backward (undo).
  */
-Blockly.Events.CommentDelete.prototype.run = function(forward) {
+CommentDeleteClass.prototype.run = function(this: CommentDeleteInstance, forward: boolean): void {
   if (forward) {
     var comment = this.getComment_();
     if (comment) {
@@ -365,8 +455,10 @@ Blockly.Events.CommentDelete.prototype.run = function(forward) {
     var workspace = this.getEventWorkspace_();
     if (this.blockId) {
       var block = workspace.getBlockById(this.blockId);
-      block.setCommentText(this.text, this.commentId, this.xy.x, this.xy.y, this.minimized);
-      block.comment.setSize(this.width, this.height);
+      if (block) {
+        block.setCommentText(this.text, this.commentId, this.xy.x, this.xy.y, this.minimized);
+        block.comment?.setSize(this.width, this.height);
+      }
     } else {
       var xml = goog.dom.createDom('xml');
       xml.appendChild(this.xml);
@@ -382,11 +474,29 @@ Blockly.Events.CommentDelete.prototype.run = function(forward) {
  * @extends {Blockly.Events.CommentBase}
  * @constructor
  */
-Blockly.Events.CommentMove = function(comment) {
+export interface CommentMoveInstance extends CommentBaseInstance {
+  comment_: CommentLike | null;
+  workspaceWidth_: number;
+  oldCoordinate_: GoogCoordinate;
+  newCoordinate_: GoogCoordinate | null;
+  currentLocation_(): GoogCoordinate;
+  recordNew(): void;
+  setOldCoordinate(xy: GoogCoordinate): void;
+}
+
+interface CommentMoveConstructor extends EventConstructorBase<CommentMoveInstance> {
+  new (comment: CommentLike | null): CommentMoveInstance;
+  prototype: CommentMoveInstance;
+}
+
+/**
+ * Class for a comment move event.  Created before the move.
+ */
+function CommentMove(this: CommentMoveInstance, comment: CommentLike | null): void {
   if (!comment) {
     return;  // Blank event to be populated by fromJson.
   }
-  Blockly.Events.CommentMove.superClass_.constructor.call(this, comment);
+  CommentBaseProto.constructor.call(this, comment);
 
   /**
    * The comment that is being moved.  Will be cleared after recording the new
@@ -407,8 +517,11 @@ Blockly.Events.CommentMove = function(comment) {
    * @type {!goog.math.Coordinate}
    */
   this.newCoordinate_ = null;
-};
-goog.inherits(Blockly.Events.CommentMove, Blockly.Events.CommentBase);
+}
+
+const CommentMoveClass = defineClass<CommentMoveConstructor>(CommentMove);
+inherits(CommentMoveClass, CommentBaseClass);
+Blockly.Events.CommentMove = CommentMoveClass;
 
 /**
  * Calculate the current, language agnostic location of the comment.
@@ -416,15 +529,17 @@ goog.inherits(Blockly.Events.CommentMove, Blockly.Events.CommentBase);
  * @return {goog.math.Coordinate} The location of the comment.
  * @private
  */
-Blockly.Events.CommentMove.prototype.currentLocation_ = function() {
-  var xy = this.comment_.getXY();
-  if (!this.comment_.workspace.RTL) {
-    return xy;
+CommentMoveClass.prototype.currentLocation_ = function(this: CommentMoveInstance): GoogCoordinate {
+  var comment = this.comment_!;
+  var xy = comment.getXY();
+  if (!comment.workspace.RTL) {
+    return new goog.math.Coordinate(xy.x, xy.y);
   }
 
   var rtlAwareX;
-  if (this.comment_ instanceof Blockly.ScratchBlockComment) {
-    var commentWidth = this.comment_.getBubbleSize().width;
+  if (comment instanceof Blockly.ScratchBlockComment) {
+    var scratchComment = comment as CommentLike;
+    var commentWidth = scratchComment.getBubbleSize().width;
     rtlAwareX = this.workspaceWidth_ - xy.x - commentWidth;
   } else {
     rtlAwareX = this.workspaceWidth_ - xy.x;
@@ -436,7 +551,7 @@ Blockly.Events.CommentMove.prototype.currentLocation_ = function() {
  * Record the comment's new location.  Called after the move.  Can only be
  * called once.
  */
-Blockly.Events.CommentMove.prototype.recordNew = function() {
+CommentMoveClass.prototype.recordNew = function(this: CommentMoveInstance): void {
   if (!this.comment_) {
     throw new Error('Tried to record the new position of a comment on the ' +
         'same event twice.');
@@ -449,7 +564,7 @@ Blockly.Events.CommentMove.prototype.recordNew = function() {
  * Type of this event.
  * @type {string}
  */
-Blockly.Events.CommentMove.prototype.type = Blockly.Events.COMMENT_MOVE;
+CommentMoveClass.prototype.type = Blockly.Events.COMMENT_MOVE;
 
 /**
  * Override the location before the move.  Use this if you don't create the
@@ -457,8 +572,10 @@ Blockly.Events.CommentMove.prototype.type = Blockly.Events.COMMENT_MOVE;
  * @param {!goog.math.Coordinate} xy The location before the move, in workspace
  *     coordinates.
  */
-Blockly.Events.CommentMove.prototype.setOldCoordinate = function(xy) {
-  this.oldCoordinate_ = new goog.math.Coordinate(this.comment_.workspace.RTL ?
+CommentMoveClass.prototype.setOldCoordinate = function(
+    this: CommentMoveInstance, xy: GoogCoordinate): void {
+  var comment = this.comment_!;
+  this.oldCoordinate_ = new goog.math.Coordinate(comment.workspace.RTL ?
       this.workspaceWidth_ - xy.x : xy.x, xy.y);
 };
 
@@ -468,8 +585,8 @@ Blockly.Events.CommentMove.prototype.setOldCoordinate = function(xy) {
  * serialization.
  * @return {!Object} JSON representation.
  */
-Blockly.Events.CommentMove.prototype.toJson = function() {
-  var json = Blockly.Events.CommentMove.superClass_.toJson.call(this);
+CommentMoveClass.prototype.toJson = function(this: CommentMoveInstance): Record<string, unknown> {
+  var json = CommentBaseProto.toJson.call(this);
   if (this.newCoordinate_) {
     json['newCoordinate'] = Math.round(this.newCoordinate_.x) + ',' +
         Math.round(this.newCoordinate_.y);
@@ -481,13 +598,13 @@ Blockly.Events.CommentMove.prototype.toJson = function() {
  * Decode the JSON event.
  * @param {!Object} json JSON representation.
  */
-Blockly.Events.CommentMove.prototype.fromJson = function(json) {
-  Blockly.Events.CommentMove.superClass_.fromJson.call(this, json);
+CommentMoveClass.prototype.fromJson = function(this: CommentMoveInstance, json: Record<string, unknown>): void {
+  CommentBaseProto.fromJson.call(this, json);
 
   if (json['newCoordinate']) {
-    var xy = json['newCoordinate'].split(',');
-    this.newCoordinate_ =
-        new goog.math.Coordinate(parseFloat(xy[0]), parseFloat(xy[1]));
+    var xy = String(json['newCoordinate']).split(',');
+    this.newCoordinate_ = new goog.math.Coordinate(
+        parseFloat(xy[0] ?? '0'), parseFloat(xy[1] ?? '0'));
   }
 };
 
@@ -495,7 +612,7 @@ Blockly.Events.CommentMove.prototype.fromJson = function(json) {
  * Does this event record any change of state?
  * @return {boolean} False if something changed.
  */
-Blockly.Events.CommentMove.prototype.isNull = function() {
+CommentMoveClass.prototype.isNull = function(this: CommentMoveInstance): boolean {
   return goog.math.Coordinate.equals(this.oldCoordinate_, this.newCoordinate_);
 };
 
@@ -503,20 +620,21 @@ Blockly.Events.CommentMove.prototype.isNull = function() {
  * Run a move event.
  * @param {boolean} forward True if run forward, false if run backward (undo).
  */
-Blockly.Events.CommentMove.prototype.run = function(forward) {
+CommentMoveClass.prototype.run = function(this: CommentMoveInstance, forward: boolean): void {
   var comment = this.getComment_();
   if (!comment) {
     console.warn('Can\'t move non-existent comment: ' + this.commentId);
     return;
   }
 
-  var target = forward ? this.newCoordinate_ : this.oldCoordinate_;
+  var target = (forward ? this.newCoordinate_ : this.oldCoordinate_)!;
 
   if (comment instanceof Blockly.ScratchBlockComment) {
-    if (comment.workspace.RTL) {
-      comment.moveTo(this.workspaceWidth_ - target.x, target.y);
+    var scratchComment = comment as CommentLike;
+    if (scratchComment.workspace.RTL) {
+      scratchComment.moveTo(this.workspaceWidth_ - target.x, target.y);
     } else {
-      comment.moveTo(target.x, target.y);
+      scratchComment.moveTo(target.x, target.y);
     }
   } else {
     // TODO: Check if the comment is being dragged, and give up if so.

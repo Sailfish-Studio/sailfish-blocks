@@ -38,6 +38,7 @@ export interface WorkspaceLike {
   getParentSvg(): SVGElement;
   getWidth(): number;
   getBlockById(id: string | null | undefined): BlockLike | null;
+  getCommentById(id: string | null | undefined): CommentLike | null;
   procedureReturnsEnabled?: boolean;
   getVariablesOfType(type: string): VariableLike[];
   deleteVariableById(id: string): void;
@@ -49,6 +50,25 @@ export interface WorkspaceLike {
     isCloud?: boolean
   ): VariableLike;
   renameVariableById(id: string, newName: string): void;
+  [key: string]: unknown;
+}
+
+export interface CommentLike {
+  id: string;
+  blockId?: string;
+  workspace: WorkspaceLike;
+  getText(): string;
+  getXY(): {x: number; y: number};
+  getHeightWidth(): {width: number; height: number};
+  getBubbleSize(): {width: number; height: number};
+  isMinimized(): boolean;
+  toXmlWithXY(): Element;
+  setMinimized(minimized: boolean): void;
+  setSize(width: number, height: number): void;
+  setText(text: string): void;
+  dispose(healStack?: boolean, opt_disable?: boolean): void;
+  moveTo(x: number, y: number): void;
+  moveBy(dx: number, dy: number): void;
   [key: string]: unknown;
 }
 
@@ -185,7 +205,8 @@ export interface BlockLike {
   dispose(healStack?: boolean, opt_disable?: boolean): void;
   unplug(opt_healStack?: boolean): void;
   moveBy(x: number, y: number): void;
-  setCommentText(text: string | null): void;
+  setCommentText(text: string | null, ...rest: unknown[]): void;
+  comment?: {setSize(width: number, height: number): void; [key: string]: unknown};
   setCollapsed(collapsed: boolean): void;
   setDisabled(disabled: unknown): void;
   domToMutation?(xml: Element | null): void;

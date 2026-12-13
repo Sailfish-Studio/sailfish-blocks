@@ -24,6 +24,7 @@
  */
 
 import Blockly from '../core/blockly_namespace.ts';
+import type {BlockLike} from '../core/types.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
 
@@ -35,7 +36,7 @@ Blockly.Blocks['control_repeat'] = {
    * https://blockly-demo.appspot.com/static/demos/blockfactory/index.html#so57n9
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "control_repeat",
       "message0": "%1 %2 %3",
@@ -76,7 +77,7 @@ Blockly.Blocks['control_forever'] = {
    * https://blockly-demo.appspot.com/static/demos/blockfactory/index.html#5eke39
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "control_forever",
       "message0": "%1 %2",
@@ -111,7 +112,7 @@ Blockly.Blocks['control_repeat'] = {
    * https://blockly-demo.appspot.com/static/demos/blockfactory/index.html#so57n9
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "control_repeat",
       "message0": "%1 %2 %3",
@@ -151,7 +152,7 @@ Blockly.Blocks['control_stop'] = {
    * Block for stop all scripts.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "control_stop",
       "message0": "%1",
@@ -180,7 +181,7 @@ Blockly.Blocks['control_wait'] = {
    * Block to wait (pause) stack.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "control_wait",
       "message0": "%1 %2",

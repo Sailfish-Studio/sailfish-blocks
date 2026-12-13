@@ -66,8 +66,13 @@ export interface ConstantsApi {
   Data: Record<string, unknown>;
 }
 
+export interface FieldIconMenuConstructor {
+  new (options: unknown[]): object;
+}
+
 export interface BlocklyNamespace {
   [key: string]: unknown;
+  FieldIconMenu: FieldIconMenuConstructor;
   Msg: Record<string, string>;
   Blocks: BlocksApi;
   ScratchMsgs: ScratchMsgsApi;

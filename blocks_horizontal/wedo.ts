@@ -24,6 +24,7 @@
  */
 
 import Blockly from '../core/blockly_namespace.ts';
+import type {BlockLike} from '../core/types.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
 
@@ -34,7 +35,7 @@ Blockly.Blocks['dropdown_wedo_setcolor'] = {
    * Block for set color drop-down (used for shadow).
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.appendDummyInput()
         .appendField(new Blockly.FieldIconMenu(
             [
@@ -71,7 +72,7 @@ Blockly.Blocks['wedo_setcolor'] = {
    * Block to set color of LED
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "wedo_setcolor",
       "message0": "%1 %2",
@@ -105,7 +106,7 @@ Blockly.Blocks['wedo_motorclockwise'] = {
    * Block to spin motor clockwise.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "wedo_motorclockwise",
       "message0": "%1 %2",
@@ -140,7 +141,7 @@ Blockly.Blocks['wedo_motorcounterclockwise'] = {
    * Block to spin motor counter-clockwise.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "wedo_motorcounterclockwise",
       "message0": "%1 %2",
@@ -175,7 +176,7 @@ Blockly.Blocks['dropdown_wedo_motorspeed'] = {
    * Block for motor speed drop-down (used for shadow).
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.appendDummyInput()
         .appendField(new Blockly.FieldIconMenu(
             [
@@ -200,7 +201,7 @@ Blockly.Blocks['wedo_motorspeed'] = {
    * Block to set motor speed.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "wedo_motorspeed",
       "message0": "%1 %2",
@@ -234,7 +235,7 @@ Blockly.Blocks['dropdown_wedo_whentilt'] = {
    * Block for when tilt drop-down (used for shadow).
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.appendDummyInput()
         .appendField(new Blockly.FieldIconMenu(
             [
@@ -266,7 +267,7 @@ Blockly.Blocks['wedo_whentilt'] = {
    * Block for when tilted.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "wedo_whentilt",
       "message0": "%1 %2",
@@ -299,7 +300,7 @@ Blockly.Blocks['wedo_whendistanceclose'] = {
    * Block for when distance sensor is close.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "wedo_whendistanceclose",
       "message0": "%1",

@@ -20,7 +20,7 @@ export interface WorkspaceLike {
 }
 
 export interface InputLike {
-  appendField(field: unknown): InputLike;
+  appendField(field: unknown, name?: string): InputLike;
   setShadowDom(dom: Element): InputLike;
   setAlign(align: unknown): InputLike;
   connection: unknown;
@@ -45,12 +45,12 @@ export interface BlockLike {
   appendDummyInput(name?: string): InputLike;
   appendValueInput(name: string): InputLike;
   appendStatementInput(name: string): InputLike;
-  setOutput(type: unknown): void;
+  setOutput(type: unknown, check?: string | null): void;
   setOutputShape(shape: unknown): void;
   setPreviousStatement(flag: unknown, connectionType?: unknown): void;
   setNextStatement(flag: unknown, connectionType?: unknown): void;
   setInputsInline(inline: boolean): void;
-  setColour(colour: unknown): void;
+  setColour(...colours: unknown[]): void;
   setTooltip(tooltip: unknown): void;
   setHelpUrl(url: string): void;
   setCategory(category: unknown): void;

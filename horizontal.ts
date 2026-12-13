@@ -101,10 +101,10 @@ import './blocks_common/math.js';
 import './blocks_common/matrix.js';
 import './blocks_common/note.js';
 import './blocks_common/text.js';
-import './blocks_horizontal/control.js';
+import './blocks_horizontal/control.ts';
 import './blocks_horizontal/default_toolbox.ts';
-import './blocks_horizontal/event.js';
-import './blocks_horizontal/wedo.js';
+import './blocks_horizontal/event.ts';
+import './blocks_horizontal/wedo.ts';
 import './msg/messages.ts';
 import './msg/scratch_msgs.ts';
 

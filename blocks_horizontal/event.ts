@@ -24,6 +24,7 @@
  */
 
 import Blockly from '../core/blockly_namespace.ts';
+import type {BlockLike} from '../core/types.ts';
 import '../core/blocks.js';
 import '../core/colours.js';
 
@@ -34,7 +35,7 @@ Blockly.Blocks['event_whenflagclicked'] = {
    * Block for when flag clicked.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "event_whenflagclicked",
       "message0": "%1",
@@ -64,7 +65,7 @@ Blockly.Blocks['dropdown_whenbroadcast'] = {
    * Block for when broadcast dropdown (used for shadow).
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.appendDummyInput()
         .appendField(new Blockly.FieldIconMenu(
             [
@@ -95,7 +96,7 @@ Blockly.Blocks['event_whenbroadcastreceived'] = {
    * Block for when broadcast received.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "event_whenbroadcastreceived",
       "message0": "%1 %2",
@@ -128,7 +129,7 @@ Blockly.Blocks['dropdown_broadcast'] = {
    * Block for broadcast dropdown (used for shadow).
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.appendDummyInput()
         .appendField(new Blockly.FieldIconMenu(
             [
@@ -159,7 +160,7 @@ Blockly.Blocks['event_broadcast'] = {
    * Block to send a broadcast.
    * @this Blockly.Block
    */
-  init: function() {
+  init: function(this: BlockLike) {
     this.jsonInit({
       "id": "event_broadcast",
       "message0": "%1 %2",

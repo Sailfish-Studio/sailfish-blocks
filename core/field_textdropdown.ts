@@ -23,8 +23,13 @@
  * @author tmickel@mit.edu (Tim Mickel)
  */
 
-import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
+import {defineClass, inherits} from './closure.ts';
+import type {FieldConstructorBase, SvgElementWithTooltip} from './types.ts';
+import type {
+  FieldDropdownPrototype,
+  FieldTextInputPrototype
+} from './blockly_namespace.ts';
 import './dropdowndiv.js';
 import './field_dropdown.ts';
 import './field_textinput.js';
@@ -45,13 +50,56 @@ import '../closure-library/closure/goog/useragent/useragent.js';
  * @extends {Blockly.FieldTextInput}
  * @constructor
  */
-Blockly.FieldTextDropdown = function(text, menuGenerator, opt_validator, opt_restrictor) {
+export interface FieldTextDropdownInstance extends FieldTextInputPrototype {
+  menuGenerator_: unknown;
+  arrow_: SvgElementWithTooltip | null;
+  arrowSize_: number;
+  arrowX_: number;
+  arrowY_: number;
+  mouseUpWrapper_: unknown[] | null;
+  dropDownOpen_: boolean;
+  disableColourChange_: boolean;
+  prefixField: string | null;
+  suffixField: string | null;
+  showDropdown_(): void;
+  onHide(): void;
+  positionArrow(x: number): number;
+  getOptions_?: () => unknown[][];
+}
+
+interface FieldTextDropdownConstructor extends FieldConstructorBase {
+  new (text: string, menuGenerator: unknown,
+       opt_validator?: (value: unknown) => unknown,
+       opt_restrictor?: RegExp): FieldTextDropdownInstance;
+  prototype: FieldTextDropdownInstance;
+  fromJson(element: Record<string, unknown>): FieldTextDropdownInstance;
+}
+
+const TextInputProto =
+    Blockly.FieldTextInput.prototype as unknown as FieldTextInputPrototype & {
+      constructor: {call(thisArg: unknown, text: string, validator?: unknown, restrictor?: unknown): void};
+      dispose(this: FieldTextInputPrototype): void;
+      showEditor_(this: FieldTextInputPrototype, ...args: unknown[]): void;
+    };
+const DropdownProto =
+    Blockly.FieldDropdown.prototype as unknown as FieldDropdownPrototype;
+
+/**
+ * Class for a combination text + drop-down field.
+ */
+function FieldTextDropdown(this: FieldTextDropdownInstance, text: string,
+    menuGenerator: unknown, opt_validator?: (value: unknown) => unknown,
+    opt_restrictor?: RegExp): void {
   this.menuGenerator_ = menuGenerator;
-  Blockly.FieldDropdown.prototype.trimOptions_.call(this);
-  Blockly.FieldTextDropdown.superClass_.constructor.call(this, text, opt_validator, opt_restrictor);
+  DropdownProto.trimOptions_.call(this);
+  TextInputProto.constructor.call(this, text, opt_validator, opt_restrictor);
   this.addArgType('textdropdown');
-};
-goog.inherits(Blockly.FieldTextDropdown, Blockly.FieldTextInput);
+}
+
+const FieldTextDropdownClass =
+    defineClass<FieldTextDropdownConstructor>(FieldTextDropdown);
+inherits(FieldTextDropdownClass, Blockly.FieldTextInput);
+Blockly.FieldTextDropdown = FieldTextDropdownClass;
 
 /**
  * Construct a FieldTextDropdown from a JSON arg object,
@@ -61,9 +109,10 @@ goog.inherits(Blockly.FieldTextDropdown, Blockly.FieldTextInput);
  * @package
  * @nocollapse
  */
-Blockly.FieldTextDropdown.fromJson = function(element) {
-  var field =
-      new Blockly.FieldTextDropdown(element['text'], element['options']);
+FieldTextDropdownClass.fromJson = function(
+    element: Record<string, unknown>): FieldTextDropdownInstance {
+  var field = new FieldTextDropdownClass(
+      String(element['text'] ?? ''), element['options']);
   if (typeof element['spellcheck'] == 'boolean') {
     field.setSpellcheck(element['spellcheck']);
   }
@@ -73,12 +122,12 @@ Blockly.FieldTextDropdown.fromJson = function(element) {
 /**
  * Install this text drop-down field on a block.
  */
-Blockly.FieldTextDropdown.prototype.init = function() {
+FieldTextDropdownClass.prototype.init = function(this: FieldTextDropdownInstance): void {
   if (this.fieldGroup_) {
     // Text input + dropdown has already been initialized once.
     return;
   }
-  Blockly.FieldTextDropdown.superClass_.init.call(this);
+  TextInputProto.init.call(this);
   // Add dropdown arrow: "option ▾" (LTR) or "▾ אופציה" (RTL)
   // Positioned on render, after text size is calculated.
   if (!this.arrow_) {
@@ -94,9 +143,10 @@ Blockly.FieldTextDropdown.prototype.init = function() {
           'width': this.arrowSize_ + 'px'
         });
     this.arrow_.setAttributeNS('http://www.w3.org/1999/xlink',
-        'xlink:href', Blockly.mainWorkspace.options.pathToMedia + 'dropdown-arrow-dark.svg');
+        'xlink:href',
+        (Blockly.mainWorkspace?.options.pathToMedia ?? '') + 'dropdown-arrow-dark.svg');
     this.arrow_.style.cursor = 'pointer';
-    this.fieldGroup_.appendChild(this.arrow_);
+    (this.fieldGroup_ as SvgElementWithTooltip | null)?.appendChild(this.arrow_);
     this.mouseUpWrapper_ =
         Blockly.bindEvent_(this.arrow_, 'mouseup', this, this.showDropdown_);
   }
@@ -107,22 +157,24 @@ Blockly.FieldTextDropdown.prototype.init = function() {
 /**
  * Close the input widget if this input is being deleted.
  */
-Blockly.FieldTextDropdown.prototype.dispose = function() {
+FieldTextDropdownClass.prototype.dispose = function(
+    this: FieldTextDropdownInstance): void {
   if (this.mouseUpWrapper_) {
     Blockly.unbindEvent_(this.mouseUpWrapper_);
     this.mouseUpWrapper_ = null;
     Blockly.Touch.clearTouchIdentifier();
   }
-  Blockly.FieldTextDropdown.superClass_.dispose.call(this);
+  TextInputProto.dispose.call(this);
 };
 
 /**
  * If the drop-down isn't open, show the text editor.
  */
-Blockly.FieldTextDropdown.prototype.showEditor_ = function() {
+FieldTextDropdownClass.prototype.showEditor_ = function(
+    this: FieldTextDropdownInstance): void {
   if (!this.dropDownOpen_) {
-    Blockly.FieldTextDropdown.superClass_.showEditor_.call(this, null, null,
-        true, function() {
+    TextInputProto.showEditor_.call(this, null, null,
+        true, function(this: FieldTextDropdownInstance) {
           // When the drop-down arrow is clicked, hide text editor and show drop-down.
           Blockly.WidgetDiv.hide();
           this.showDropdown_();
@@ -138,7 +190,7 @@ Blockly.FieldTextDropdown.prototype.showEditor_ = function() {
  *     (human-readable text, language-neutral name).
  * @private
  */
-Blockly.FieldTextDropdown.prototype.getOptions_ = Blockly.FieldDropdown.prototype.getOptions_;
+FieldTextDropdownClass.prototype.getOptions_ = DropdownProto.getOptions_;
 
 /**
  * Position a drop-down arrow at the appropriate location at render-time.
@@ -146,17 +198,17 @@ Blockly.FieldTextDropdown.prototype.getOptions_ = Blockly.FieldDropdown.prototyp
  * @param {number} x X position the arrow is being rendered at, in px.
  * @return {number} Amount of space the arrow is taking up, in px.
  */
-Blockly.FieldTextDropdown.prototype.positionArrow = Blockly.FieldDropdown.prototype.positionArrow;
+FieldTextDropdownClass.prototype.positionArrow = DropdownProto.positionArrow;
 
 /**
  * Create the dropdown menu.
  * @private
  */
-Blockly.FieldTextDropdown.prototype.showDropdown_ = Blockly.FieldDropdown.prototype.showEditor_;
+FieldTextDropdownClass.prototype.showDropdown_ = DropdownProto.showEditor_;
 
 /**
  * Callback when the drop-down menu is hidden.
  */
-Blockly.FieldTextDropdown.prototype.onHide = Blockly.FieldDropdown.prototype.onHide;
+FieldTextDropdownClass.prototype.onHide = DropdownProto.onHide;
 
-Blockly.Field.register('field_textdropdown', Blockly.FieldTextDropdown);
+Blockly.Field.register('field_textdropdown', FieldTextDropdownClass);

@@ -61,6 +61,7 @@ export interface FieldTextInputPrototype extends FieldBaseInstance {
   validate_(): void;
   getAbsoluteXY_(): {x: number; y: number};
   useTouchInteraction_: boolean;
+  setSpellcheck(value: boolean): void;
 }
 
 export interface FieldTextInputConstructor {
@@ -80,11 +81,21 @@ export interface FieldDropdownThis {
   [key: string]: unknown;
 }
 
+export interface FieldDropdownPrototype extends FieldBaseInstance {
+  trimOptions_(): void;
+  getOptions(): unknown[][];
+  positionArrow(x: number): number;
+  showEditor_(): void;
+  onHide(): void;
+  getOptions_?: () => unknown[][];
+  [key: string]: unknown;
+}
+
 export interface FieldDropdownConstructor {
   new (
     menuGenerator: (this: FieldDropdownThis) => unknown,
     validator?: (this: FieldDropdownThis, option: unknown) => unknown
-  ): import('./types.ts').FieldBaseInstance;
+  ): FieldDropdownPrototype;
 }
 
 export interface EventInstanceBase {

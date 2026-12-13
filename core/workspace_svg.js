@@ -26,7 +26,7 @@
 import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
 import './colours.ts';
-import './connection_db.js';
+import './connection_db.ts';
 import './constants.ts';
 import './data_category.js';
 import './dropdowndiv.js';

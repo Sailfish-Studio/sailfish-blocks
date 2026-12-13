@@ -24,6 +24,9 @@
  */
 
 import Blockly from './blockly_namespace.ts';
+import {defineClass} from './closure.ts';
+import type {ConnectionLike} from './types.ts';
+import type {GoogCoordinate} from './closure.ts';
 import './connection.js';
 
 /**
@@ -32,20 +35,46 @@ import './connection.js';
  * connections in an area may be looked up quickly using a binary search.
  * @constructor
  */
-Blockly.ConnectionDB = function() {
+export interface ConnectionDBInstance {
+  connections_: ConnectionLike[];
+  addConnection(connection: ConnectionLike): void;
+  findConnection(conn: ConnectionLike): number;
+  findPositionForConnection_(connection: ConnectionLike): number;
+  removeConnection_(connection: ConnectionLike): void;
+  getNeighbours(connection: ConnectionLike, maxRadius: number): ConnectionLike[];
+  isInYRange_(index: number, baseY: number, maxRadius: number): boolean;
+  searchForClosest(conn: ConnectionLike, maxRadius: number,
+      dxy: GoogCoordinate): {connection: ConnectionLike | null; radius: number};
+}
+
+export interface ConnectionDBConstructor {
+  new (): ConnectionDBInstance;
+  prototype: ConnectionDBInstance;
+  init(workspace: import('./types.ts').WorkspaceLike): void;
+  [key: string]: unknown;
+}
+
+/**
+ * Database of connections.
+ */
+function ConnectionDB(this: ConnectionDBInstance): void {
   /**
    * Array of connections sorted by y coordinate.
    * @type {!Array.<!Blockly.Connection>}
    * @private
    */
   this.connections_ = [];
-};
+}
+
+const ConnectionDBClass = defineClass<ConnectionDBConstructor>(ConnectionDB);
+Blockly.ConnectionDB = ConnectionDBClass;
 
 /**
  * Add a connection to the database.  Must not already exist in DB.
  * @param {!Blockly.Connection} connection The connection to be added.
  */
-Blockly.ConnectionDB.prototype.addConnection = function(connection) {
+ConnectionDBClass.prototype.addConnection = function(
+    this: ConnectionDBInstance, connection: ConnectionLike): void {
   if (connection.inDB_) {
     throw Error('Connection already in database.');
   }
@@ -66,7 +95,8 @@ Blockly.ConnectionDB.prototype.addConnection = function(connection) {
  * @return {number} The index of the connection, or -1 if the connection was
  *     not found.
  */
-Blockly.ConnectionDB.prototype.findConnection = function(conn) {
+ConnectionDBClass.prototype.findConnection = function(
+    this: ConnectionDBInstance, conn: ConnectionLike): number {
   if (!this.connections_.length) {
     return -1;
   }
@@ -81,7 +111,7 @@ Blockly.ConnectionDB.prototype.findConnection = function(conn) {
   // Walk forward and back on the y axis looking for the connection.
   var pointerMin = bestGuess;
   var pointerMax = bestGuess;
-  while (pointerMin >= 0 && this.connections_[pointerMin].y_ == yPos) {
+  while (pointerMin >= 0 && this.connections_[pointerMin]?.y_ == yPos) {
     if (this.connections_[pointerMin] == conn) {
       return pointerMin;
     }
@@ -89,7 +119,7 @@ Blockly.ConnectionDB.prototype.findConnection = function(conn) {
   }
 
   while (pointerMax < this.connections_.length &&
-         this.connections_[pointerMax].y_ == yPos) {
+         this.connections_[pointerMax]?.y_ == yPos) {
     if (this.connections_[pointerMax] == conn) {
       return pointerMax;
     }
@@ -106,8 +136,8 @@ Blockly.ConnectionDB.prototype.findConnection = function(conn) {
  * @return {number} The candidate index.
  * @private
  */
-Blockly.ConnectionDB.prototype.findPositionForConnection_ = function(
-    connection) {
+ConnectionDBClass.prototype.findPositionForConnection_ = function(
+    this: ConnectionDBInstance, connection: ConnectionLike): number {
   if (!this.connections_.length) {
     return 0;
   }
@@ -115,9 +145,13 @@ Blockly.ConnectionDB.prototype.findPositionForConnection_ = function(
   var pointerMax = this.connections_.length;
   while (pointerMin < pointerMax) {
     var pointerMid = Math.floor((pointerMin + pointerMax) / 2);
-    if (this.connections_[pointerMid].y_ < connection.y_) {
+    var midConnection = this.connections_[pointerMid];
+    if (!midConnection) {
+      break;
+    }
+    if (midConnection.y_ < connection.y_) {
       pointerMin = pointerMid + 1;
-    } else if (this.connections_[pointerMid].y_ > connection.y_) {
+    } else if (midConnection.y_ > connection.y_) {
       pointerMax = pointerMid;
     } else {
       pointerMin = pointerMid;
@@ -132,7 +166,8 @@ Blockly.ConnectionDB.prototype.findPositionForConnection_ = function(
  * @param {!Blockly.Connection} connection The connection to be removed.
  * @private
  */
-Blockly.ConnectionDB.prototype.removeConnection_ = function(connection) {
+ConnectionDBClass.prototype.removeConnection_ = function(
+    this: ConnectionDBInstance, connection: ConnectionLike): void {
   if (!connection.inDB_) {
     throw Error('Connection not in database.');
   }
@@ -152,7 +187,9 @@ Blockly.ConnectionDB.prototype.removeConnection_ = function(connection) {
  * @param {number} maxRadius The maximum radius to another connection.
  * @return {!Array.<Blockly.Connection>} List of connections.
  */
-Blockly.ConnectionDB.prototype.getNeighbours = function(connection, maxRadius) {
+ConnectionDBClass.prototype.getNeighbours = function(
+    this: ConnectionDBInstance, connection: ConnectionLike,
+    maxRadius: number): ConnectionLike[] {
   var db = this.connections_;
   var currentX = connection.x_;
   var currentY = connection.y_;
@@ -162,7 +199,8 @@ Blockly.ConnectionDB.prototype.getNeighbours = function(connection, maxRadius) {
   var pointerMax = db.length - 2;
   var pointerMid = pointerMax;
   while (pointerMin < pointerMid) {
-    if (db[pointerMid].y_ < currentY) {
+    var midConnection = db[pointerMid];
+    if (midConnection && midConnection.y_ < currentY) {
       pointerMin = pointerMid;
     } else {
       pointerMax = pointerMid;
@@ -170,7 +208,7 @@ Blockly.ConnectionDB.prototype.getNeighbours = function(connection, maxRadius) {
     pointerMid = Math.floor((pointerMin + pointerMax) / 2);
   }
 
-  var neighbours = [];
+  var neighbours: ConnectionLike[] = [];
   /**
    * Computes if the current connection is within the allowed radius of another
    * connection.
@@ -179,12 +217,16 @@ Blockly.ConnectionDB.prototype.getNeighbours = function(connection, maxRadius) {
    * @return {boolean} True if the current connection's vertical distance from
    *     the other connection is less than the allowed radius.
    */
-  function checkConnection_(yIndex) {
-    var dx = currentX - db[yIndex].x_;
-    var dy = currentY - db[yIndex].y_;
+  function checkConnection_(yIndex: number): boolean {
+    var candidate = db[yIndex];
+    if (!candidate) {
+      return false;
+    }
+    var dx = currentX - candidate.x_;
+    var dy = currentY - candidate.y_;
     var r = Math.sqrt(dx * dx + dy * dy);
     if (r <= maxRadius) {
-      neighbours.push(db[yIndex]);
+      neighbours.push(candidate);
     }
     return dy < maxRadius;
   }
@@ -214,8 +256,11 @@ Blockly.ConnectionDB.prototype.getNeighbours = function(connection, maxRadius) {
  * @return {boolean} True if connection is in range.
  * @private
  */
-Blockly.ConnectionDB.prototype.isInYRange_ = function(index, baseY, maxRadius) {
-  return (Math.abs(this.connections_[index].y_ - baseY) <= maxRadius);
+ConnectionDBClass.prototype.isInYRange_ = function(
+    this: ConnectionDBInstance, index: number, baseY: number,
+    maxRadius: number): boolean {
+  var connection = this.connections_[index];
+  return !!connection && Math.abs(connection.y_ - baseY) <= maxRadius;
 };
 
 /**
@@ -229,8 +274,9 @@ Blockly.ConnectionDB.prototype.isInYRange_ = function(index, baseY, maxRadius) {
  *     properties:' connection' which is either another connection or null,
  *     and 'radius' which is the distance.
  */
-Blockly.ConnectionDB.prototype.searchForClosest = function(conn, maxRadius,
-    dxy) {
+ConnectionDBClass.prototype.searchForClosest = function(
+    this: ConnectionDBInstance, conn: ConnectionLike, maxRadius: number,
+    dxy: GoogCoordinate): {connection: ConnectionLike | null; radius: number} {
   // Don't bother.
   if (!this.connections_.length) {
     return {connection: null, radius: maxRadius};
@@ -248,17 +294,16 @@ Blockly.ConnectionDB.prototype.searchForClosest = function(conn, maxRadius,
   // and back, so search on both sides of the index.
   var closestIndex = this.findPositionForConnection_(conn);
 
-  var bestConnection = null;
+  var bestConnection: ConnectionLike | null = null;
   var bestRadius = maxRadius;
-  var temp;
 
   // Walk forward and back on the y axis looking for the closest x,y point.
   var pointerMin = closestIndex - 1;
   while (pointerMin >= 0 && this.isInYRange_(pointerMin, conn.y_, maxRadius)) {
-    temp = this.connections_[pointerMin];
-    if (conn.isConnectionAllowed(temp, bestRadius)) {
-      bestConnection = temp;
-      bestRadius = temp.distanceFrom(conn);
+    var minCandidate = this.connections_[pointerMin];
+    if (minCandidate && conn.isConnectionAllowed(minCandidate, bestRadius)) {
+      bestConnection = minCandidate;
+      bestRadius = minCandidate.distanceFrom(conn);
     }
     pointerMin--;
   }
@@ -266,10 +311,10 @@ Blockly.ConnectionDB.prototype.searchForClosest = function(conn, maxRadius,
   var pointerMax = closestIndex;
   while (pointerMax < this.connections_.length &&
       this.isInYRange_(pointerMax, conn.y_, maxRadius)) {
-    temp = this.connections_[pointerMax];
-    if (conn.isConnectionAllowed(temp, bestRadius)) {
-      bestConnection = temp;
-      bestRadius = temp.distanceFrom(conn);
+    var maxCandidate = this.connections_[pointerMax];
+    if (maxCandidate && conn.isConnectionAllowed(maxCandidate, bestRadius)) {
+      bestConnection = maxCandidate;
+      bestRadius = maxCandidate.distanceFrom(conn);
     }
     pointerMax++;
   }
@@ -286,12 +331,12 @@ Blockly.ConnectionDB.prototype.searchForClosest = function(conn, maxRadius,
  * Initialize a set of connection DBs for a specified workspace.
  * @param {!Blockly.Workspace} workspace The workspace this DB is for.
  */
-Blockly.ConnectionDB.init = function(workspace) {
+ConnectionDBClass.init = function(workspace: import('./types.ts').WorkspaceLike): void {
   // Create four databases, one for each connection type.
-  var dbList = [];
-  dbList[Blockly.INPUT_VALUE] = new Blockly.ConnectionDB();
-  dbList[Blockly.OUTPUT_VALUE] = new Blockly.ConnectionDB();
-  dbList[Blockly.NEXT_STATEMENT] = new Blockly.ConnectionDB();
-  dbList[Blockly.PREVIOUS_STATEMENT] = new Blockly.ConnectionDB();
+  var dbList: unknown[] = [];
+  dbList[Number(Blockly.INPUT_VALUE)] = new ConnectionDBClass();
+  dbList[Number(Blockly.OUTPUT_VALUE)] = new ConnectionDBClass();
+  dbList[Number(Blockly.NEXT_STATEMENT)] = new ConnectionDBClass();
+  dbList[Number(Blockly.PREVIOUS_STATEMENT)] = new ConnectionDBClass();
   workspace.connectionDBList = dbList;
 };

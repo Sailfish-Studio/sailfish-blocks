@@ -75,6 +75,12 @@ export interface CommentLike {
 
 export interface ConnectionLike {
   type: number;
+  x_: number;
+  y_: number;
+  inDB_: boolean;
+  getSourceBlock(): BlockLike;
+  isConnectionAllowed(other: ConnectionLike, maxRadius?: number): boolean;
+  distanceFrom(other: ConnectionLike): number;
   targetBlock(): BlockLike | null;
   isConnected(): boolean;
   connect(other: ConnectionLike): void;

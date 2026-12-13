@@ -19,7 +19,7 @@ import './core/colours.ts';
 import './core/comment.js';
 import './core/comment_events.ts';
 import './core/connection.js';
-import './core/connection_db.js';
+import './core/connection_db.ts';
 import './core/constants.ts';
 import './core/contextmenu.js';
 import './core/css.js';

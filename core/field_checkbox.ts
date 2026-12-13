@@ -23,8 +23,13 @@
  * @author fraser@google.com (Neil Fraser)
  */
 
-import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
+import {defineClass, inherits} from './closure.ts';
+import type {
+  FieldBaseInstance,
+  FieldConstructorBase,
+  SvgElementWithTooltip
+} from './types.ts';
 import './field.js';
 
 /**
@@ -37,13 +42,44 @@ import './field.js';
  * @extends {Blockly.Field}
  * @constructor
  */
-Blockly.FieldCheckbox = function(state, opt_validator) {
-  Blockly.FieldCheckbox.superClass_.constructor.call(this, '', opt_validator);
+export interface FieldCheckboxInstance extends FieldBaseInstance {
+  state_: boolean;
+  checkElement_: SvgElementWithTooltip | null;
+  CURSOR: string;
+  showEditor_(): void;
+}
+
+interface FieldCheckboxConstructor extends FieldConstructorBase {
+  new (state: string | boolean, opt_validator?: (value: unknown) => unknown): FieldCheckboxInstance;
+  prototype: FieldCheckboxInstance;
+  fromJson(options: Record<string, unknown>): FieldCheckboxInstance;
+  CHECK_CHAR: string;
+}
+
+interface FieldBasePrototype {
+  constructor: {call(thisArg: unknown, value?: unknown, validator?: unknown): void};
+  init(this: FieldBaseInstance): void;
+}
+
+const FieldBaseProto = Blockly.Field.prototype as unknown as FieldBasePrototype;
+
+/**
+ * Class for a checkbox field.
+ */
+function FieldCheckbox(
+  this: FieldCheckboxInstance,
+  state: string | boolean,
+  opt_validator?: (value: unknown) => unknown
+): void {
+  FieldBaseProto.constructor.call(this, '', opt_validator);
   // Set the initial state.
   this.setValue(state);
   this.addArgType('checkbox');
-};
-goog.inherits(Blockly.FieldCheckbox, Blockly.Field);
+}
+
+const FieldCheckboxClass = defineClass<FieldCheckboxConstructor>(FieldCheckbox);
+inherits(FieldCheckboxClass, Blockly.Field);
+Blockly.FieldCheckbox = FieldCheckboxClass;
 
 /**
  * Construct a FieldCheckbox from a JSON arg object.
@@ -52,35 +88,35 @@ goog.inherits(Blockly.FieldCheckbox, Blockly.Field);
  * @package
  * @nocollapse
  */
-Blockly.FieldCheckbox.fromJson = function(options) {
-  return new Blockly.FieldCheckbox(options['checked'] ? 'TRUE' : 'FALSE');
+FieldCheckboxClass.fromJson = function(options: Record<string, unknown>): FieldCheckboxInstance {
+  return new FieldCheckboxClass(options['checked'] ? 'TRUE' : 'FALSE');
 };
 
 /**
  * Character for the checkmark.
  */
-Blockly.FieldCheckbox.CHECK_CHAR = '\u2713';
+FieldCheckboxClass.CHECK_CHAR = '\u2713';
 
 /**
  * Mouse cursor style when over the hotspot that initiates editability.
  */
-Blockly.FieldCheckbox.prototype.CURSOR = 'default';
+FieldCheckboxClass.prototype.CURSOR = 'default';
 
 /**
  * Install this checkbox on a block.
  */
-Blockly.FieldCheckbox.prototype.init = function() {
+FieldCheckboxClass.prototype.init = function(this: FieldCheckboxInstance): void {
   if (this.fieldGroup_) {
     // Checkbox has already been initialized once.
     return;
   }
-  Blockly.FieldCheckbox.superClass_.init.call(this);
+  FieldBaseProto.init.call(this);
   // The checkbox doesn't use the inherited text element.
   // Instead it uses a custom checkmark element that is either visible or not.
   this.checkElement_ = Blockly.utils.createSvgElement('text',
       {'class': 'blocklyText blocklyCheckbox', 'x': -3, 'y': 14},
       this.fieldGroup_);
-  var textNode = document.createTextNode(Blockly.FieldCheckbox.CHECK_CHAR);
+  var textNode = document.createTextNode(FieldCheckboxClass.CHECK_CHAR);
   this.checkElement_.appendChild(textNode);
   this.checkElement_.style.display = this.state_ ? 'block' : 'none';
 };
@@ -89,7 +125,7 @@ Blockly.FieldCheckbox.prototype.init = function() {
  * Return 'TRUE' if the checkbox is checked, 'FALSE' otherwise.
  * @return {string} Current state.
  */
-Blockly.FieldCheckbox.prototype.getValue = function() {
+FieldCheckboxClass.prototype.getValue = function(this: FieldCheckboxInstance): string {
   return String(this.state_).toUpperCase();
 };
 
@@ -98,7 +134,7 @@ Blockly.FieldCheckbox.prototype.getValue = function() {
  * unchecks otherwise.
  * @param {string|boolean} newBool New state.
  */
-Blockly.FieldCheckbox.prototype.setValue = function(newBool) {
+FieldCheckboxClass.prototype.setValue = function(this: FieldCheckboxInstance, newBool: string | boolean): void {
   var newState = (typeof newBool == 'string') ?
       (newBool.toUpperCase() == 'TRUE') : !!newBool;
   if (this.state_ !== newState) {
@@ -117,8 +153,8 @@ Blockly.FieldCheckbox.prototype.setValue = function(newBool) {
  * Toggle the state of the checkbox.
  * @private
  */
-Blockly.FieldCheckbox.prototype.showEditor_ = function() {
-  var newState = !this.state_;
+FieldCheckboxClass.prototype.showEditor_ = function(this: FieldCheckboxInstance): void {
+  var newState: unknown = !this.state_;
   if (this.sourceBlock_) {
     // Call any validation function, and allow it to override.
     newState = this.callValidator(newState);
@@ -128,4 +164,4 @@ Blockly.FieldCheckbox.prototype.showEditor_ = function() {
   }
 };
 
-Blockly.Field.register('field_checkbox', Blockly.FieldCheckbox);
+Blockly.Field.register('field_checkbox', FieldCheckboxClass);

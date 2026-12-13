@@ -60,6 +60,54 @@ export interface InputLike {
   [key: string]: unknown;
 }
 
+export interface Size {
+  width: number;
+  height: number;
+}
+
+export interface SvgElementWithTooltip extends SVGElement {
+  tooltip?: unknown;
+  translateX_?: number;
+  translateY_?: number;
+  bBox_?: {width: number; height: number};
+}
+
+export interface FieldBaseInstance {
+  sourceBlock_: BlockLike | null;
+  text_: string;
+  value_: unknown;
+  visible_: boolean;
+  size_: Size;
+  EDITABLE: boolean;
+  SERIALIZABLE: boolean;
+  name?: string;
+  setValue(value: unknown): void;
+  getValue(): unknown;
+  setTooltip(tip: unknown): void;
+  setSourceBlock(block: BlockLike): void;
+  init(): void;
+  dispose(): void;
+  getSvgRoot(): Element;
+  render_(): void;
+  updateWidth(): void;
+  getSize(): Size;
+  addArgType(type: string): void;
+  callValidator(value: unknown): unknown;
+  fieldGroup_: SvgElementWithTooltip | null;
+  [key: string]: unknown;
+}
+
+export interface FieldConstructorBase {
+  new (...args: unknown[]): FieldBaseInstance;
+  prototype: FieldBaseInstance;
+  superClass_?: FieldBaseInstance & {
+    constructor: {call(thisArg: unknown, ...args: unknown[]): void};
+  };
+  register(type: string, fieldClass: unknown): void;
+  TYPE_MAP_?: Record<string, {fromJson(options: Record<string, unknown>): FieldBaseInstance}>;
+  [key: string]: unknown;
+}
+
 export interface FieldLike {
   text_: string;
   getVariable(): VariableLike;
@@ -102,5 +150,10 @@ export interface BlockLike {
   nextConnection: ConnectionLike | null;
   getInput(name: string): InputLike | null;
   getProcCode(): string;
+  getColourSecondary(): string;
+  getSvgRoot(): Element;
+  getRelativeToSurfaceXY(): {x: number; y: number};
+  getHeightWidth(): {width: number; height: number};
+  setIntersects(visible: boolean): void;
   [key: string]: unknown;
 }

@@ -23,8 +23,14 @@
  * @author fraser@google.com (Neil Fraser)
  */
 
-import goog from '../closure-library/closure/goog/base.js';
+import goog from './closure.ts';
 import Blockly from './blockly_namespace.ts';
+import {defineClass, inherits} from './closure.ts';
+import type {
+  FieldBaseInstance,
+  FieldConstructorBase,
+  SvgElementWithTooltip
+} from './types.ts';
 import './field.js';
 import '../closure-library/closure/goog/dom/dom.js';
 import '../closure-library/closure/goog/math/size.js';
@@ -40,7 +46,29 @@ import '../closure-library/closure/goog/useragent/useragent.js';
  * @extends {Blockly.Field}
  * @constructor
  */
-Blockly.FieldImage = function(src, width, height, opt_alt, flip_rtl) {
+export interface FieldImageInstance extends FieldBaseInstance {
+  src_: string;
+  flipRTL_: boolean;
+  width_: number;
+  height_: number;
+  imageElement_: SvgElementWithTooltip | null;
+  getFlipRTL(): boolean;
+  setText(alt: string | null): void;
+}
+
+interface FieldImageConstructor extends FieldConstructorBase {
+  new (src: string, width: number | string, height: number | string,
+       opt_alt?: string, flip_rtl?: boolean): FieldImageInstance;
+  prototype: FieldImageInstance;
+  fromJson(options: Record<string, unknown>): FieldImageInstance;
+}
+
+/**
+ * Class for an image on a block.
+ */
+function FieldImage(this: FieldImageInstance, src: string,
+    width: number | string, height: number | string, opt_alt?: string,
+    flip_rtl?: boolean): void {
   this.sourceBlock_ = null;
 
   // Ensure height and width are numbers.  Strings are bad at math.
@@ -48,10 +76,13 @@ Blockly.FieldImage = function(src, width, height, opt_alt, flip_rtl) {
   this.width_ = Number(width);
   this.size_ = new goog.math.Size(this.width_, this.height_);
   this.text_ = opt_alt || '';
-  this.flipRTL_ = flip_rtl;
+  this.flipRTL_ = !!flip_rtl;
   this.setValue(src);
-};
-goog.inherits(Blockly.FieldImage, Blockly.Field);
+}
+
+const FieldImageClass = defineClass<FieldImageConstructor>(FieldImage);
+inherits(FieldImageClass, Blockly.Field);
+Blockly.FieldImage = FieldImageClass;
 
 /**
  * Construct a FieldImage from a JSON arg object,
@@ -62,25 +93,25 @@ goog.inherits(Blockly.FieldImage, Blockly.Field);
  * @package
  * @nocollapse
  */
-Blockly.FieldImage.fromJson = function(options) {
+FieldImageClass.fromJson = function(options: Record<string, unknown>): FieldImageInstance {
   var src = Blockly.utils.replaceMessageReferences(options['src']);
   var width = Number(Blockly.utils.replaceMessageReferences(options['width']));
   var height =
       Number(Blockly.utils.replaceMessageReferences(options['height']));
   var alt = Blockly.utils.replaceMessageReferences(options['alt']);
   var flip_rtl = !!options['flip_rtl'] || !!options['flipRtl'];
-  return new Blockly.FieldImage(src, width, height, alt, flip_rtl);
+  return new FieldImageClass(src, width, height, alt, flip_rtl);
 };
 
 /**
  * Editable fields are saved by the XML renderer, non-editable fields are not.
  */
-Blockly.FieldImage.prototype.EDITABLE = false;
+FieldImageClass.prototype.EDITABLE = false;
 
 /**
  * Install this image on a block.
  */
-Blockly.FieldImage.prototype.init = function() {
+FieldImageClass.prototype.init = function(this: FieldImageInstance): void {
   if (this.fieldGroup_) {
     // Image has already been initialized once.
     return;
@@ -100,7 +131,7 @@ Blockly.FieldImage.prototype.init = function() {
       },
       this.fieldGroup_);
   this.setValue(this.src_);
-  this.sourceBlock_.getSvgRoot().appendChild(this.fieldGroup_);
+  this.sourceBlock_?.getSvgRoot().appendChild(this.fieldGroup_);
 
   // Configure the field to be transparent with respect to tooltips.
   this.setTooltip(this.sourceBlock_);
@@ -110,7 +141,7 @@ Blockly.FieldImage.prototype.init = function() {
 /**
  * Dispose of all DOM objects belonging to this text.
  */
-Blockly.FieldImage.prototype.dispose = function() {
+FieldImageClass.prototype.dispose = function(this: FieldImageInstance): void {
   goog.dom.removeNode(this.fieldGroup_);
   this.fieldGroup_ = null;
   this.imageElement_ = null;
@@ -121,8 +152,10 @@ Blockly.FieldImage.prototype.dispose = function() {
  * @param {string|!Element} newTip Text for tooltip or a parent element to
  *     link to for its tooltip.
  */
-Blockly.FieldImage.prototype.setTooltip = function(newTip) {
-  this.imageElement_.tooltip = newTip;
+FieldImageClass.prototype.setTooltip = function(this: FieldImageInstance, newTip: unknown): void {
+  if (this.imageElement_) {
+    this.imageElement_.tooltip = newTip;
+  }
 };
 
 /**
@@ -130,7 +163,7 @@ Blockly.FieldImage.prototype.setTooltip = function(newTip) {
  * @return {string} Current text.
  * @override
  */
-Blockly.FieldImage.prototype.getValue = function() {
+FieldImageClass.prototype.getValue = function(this: FieldImageInstance): string {
   return this.src_;
 };
 
@@ -139,7 +172,7 @@ Blockly.FieldImage.prototype.getValue = function() {
  * @param {?string} src New source.
  * @override
  */
-Blockly.FieldImage.prototype.setValue = function(src) {
+FieldImageClass.prototype.setValue = function(this: FieldImageInstance, src: string | null): void {
   if (src === null) {
     // No change if null.
     return;
@@ -172,7 +205,7 @@ Blockly.FieldImage.prototype.setValue = function(src) {
  * Get whether to flip this image in RTL
  * @return {boolean} True if we should flip in RTL.
  */
-Blockly.FieldImage.prototype.getFlipRTL = function() {
+FieldImageClass.prototype.getFlipRTL = function(this: FieldImageInstance): boolean {
   return this.flipRTL_;
 };
 
@@ -181,7 +214,7 @@ Blockly.FieldImage.prototype.getFlipRTL = function() {
  * @param {?string} alt New alt text.
  * @override
  */
-Blockly.FieldImage.prototype.setText = function(alt) {
+FieldImageClass.prototype.setText = function(this: FieldImageInstance, alt: string | null): void {
   if (alt === null) {
     // No change if null.
     return;
@@ -193,7 +226,7 @@ Blockly.FieldImage.prototype.setText = function(alt) {
  * Images are fixed width, no need to render.
  * @private
  */
-Blockly.FieldImage.prototype.render_ = function() {
+FieldImageClass.prototype.render_ = function(this: FieldImageInstance): void {
   // NOP
 };
 
@@ -201,8 +234,8 @@ Blockly.FieldImage.prototype.render_ = function() {
  * Images are fixed width, no need to update.
  * @private
  */
-Blockly.FieldImage.prototype.updateWidth = function() {
+FieldImageClass.prototype.updateWidth = function(this: FieldImageInstance): void {
   // NOP
 };
 
-Blockly.Field.register('field_image', Blockly.FieldImage);
+Blockly.Field.register('field_image', FieldImageClass);

@@ -23,8 +23,14 @@
  * @author ericr@media.mit.edu (Eric Rosenbaum)
  */
 
-import goog from '../closure-library/closure/goog/base.js';
+import goog from './closure.ts';
 import Blockly from './blockly_namespace.ts';
+import {defineClass, inherits} from './closure.ts';
+import type {
+  FieldBaseInstance,
+  FieldConstructorBase,
+  SvgElementWithTooltip
+} from './types.ts';
 import './field.js';
 import '../closure-library/closure/goog/dom/dom.js';
 import '../closure-library/closure/goog/math/size.js';
@@ -34,13 +40,34 @@ import '../closure-library/closure/goog/math/size.js';
  * @extends {Blockly.Field}
  * @constructor
  */
-Blockly.FieldVerticalSeparator = function() {
+export interface FieldVerticalSeparatorInstance extends FieldBaseInstance {
+  width_: number;
+  height_: number;
+  lineElement_: SvgElementWithTooltip | null;
+  setLineHeight(newHeight: number): void;
+  setText(text: string | null): void;
+}
+
+interface FieldVerticalSeparatorConstructor extends FieldConstructorBase {
+  new (): FieldVerticalSeparatorInstance;
+  prototype: FieldVerticalSeparatorInstance;
+  fromJson(_element?: Record<string, unknown>): FieldVerticalSeparatorInstance;
+}
+
+/**
+ * Class for a vertical separator line.
+ */
+function FieldVerticalSeparator(this: FieldVerticalSeparatorInstance): void {
   this.sourceBlock_ = null;
   this.width_ = 1;
-  this.height_ = Blockly.BlockSvg.ICON_SEPARATOR_HEIGHT;
+  this.height_ = Number(Blockly.BlockSvg.ICON_SEPARATOR_HEIGHT);
   this.size_ = new goog.math.Size(this.width_, this.height_);
-};
-goog.inherits(Blockly.FieldVerticalSeparator, Blockly.Field);
+}
+
+const FieldVerticalSeparatorClass =
+    defineClass<FieldVerticalSeparatorConstructor>(FieldVerticalSeparator);
+inherits(FieldVerticalSeparatorClass, Blockly.Field);
+Blockly.FieldVerticalSeparator = FieldVerticalSeparatorClass;
 
 /**
  * Construct a FieldVerticalSeparator from a JSON arg object.
@@ -50,18 +77,18 @@ goog.inherits(Blockly.FieldVerticalSeparator, Blockly.Field);
  * @package
  * @nocollapse
  */
-Blockly.FieldVerticalSeparator.fromJson = function(_element) {
-  return new Blockly.FieldVerticalSeparator();
+FieldVerticalSeparatorClass.fromJson = function(_element?: Record<string, unknown>): FieldVerticalSeparatorInstance {
+  return new FieldVerticalSeparatorClass();
 };
 /**
  * Editable fields are saved by the XML renderer, non-editable fields are not.
  */
-Blockly.FieldVerticalSeparator.prototype.EDITABLE = false;
+FieldVerticalSeparatorClass.prototype.EDITABLE = false;
 
 /**
  * Install this field on a block.
  */
-Blockly.FieldVerticalSeparator.prototype.init = function() {
+FieldVerticalSeparatorClass.prototype.init = function(this: FieldVerticalSeparatorInstance): void {
   if (this.fieldGroup_) {
     // Image has already been initialized once.
     return;
@@ -75,7 +102,7 @@ Blockly.FieldVerticalSeparator.prototype.init = function() {
   /** @type {SVGElement} */
   this.lineElement_ = Blockly.utils.createSvgElement('line',
       {
-        'stroke': this.sourceBlock_.getColourSecondary(),
+        'stroke': this.sourceBlock_?.getColourSecondary(),
         'stroke-linecap': 'round',
         'x1': 0,
         'y1': 0,
@@ -83,7 +110,7 @@ Blockly.FieldVerticalSeparator.prototype.init = function() {
         'y2': this.height_
       }, this.fieldGroup_);
 
-  this.sourceBlock_.getSvgRoot().appendChild(this.fieldGroup_);
+  this.sourceBlock_?.getSvgRoot().appendChild(this.fieldGroup_);
 };
 
 /**
@@ -93,14 +120,15 @@ Blockly.FieldVerticalSeparator.prototype.init = function() {
  * @param {number} newHeight the new height for the line.
  * @package
  */
-Blockly.FieldVerticalSeparator.prototype.setLineHeight = function(newHeight) {
-  this.lineElement_.setAttribute('y2', newHeight);
+FieldVerticalSeparatorClass.prototype.setLineHeight = function(
+    this: FieldVerticalSeparatorInstance, newHeight: number): void {
+  this.lineElement_?.setAttribute('y2', String(newHeight));
 };
 
 /**
  * Dispose of all DOM objects belonging to this text.
  */
-Blockly.FieldVerticalSeparator.prototype.dispose = function() {
+FieldVerticalSeparatorClass.prototype.dispose = function(this: FieldVerticalSeparatorInstance): void {
   goog.dom.removeNode(this.fieldGroup_);
   this.fieldGroup_ = null;
   this.lineElement_ = null;
@@ -111,7 +139,7 @@ Blockly.FieldVerticalSeparator.prototype.dispose = function() {
  * @return {string} null.
  * @override
  */
-Blockly.FieldVerticalSeparator.prototype.getValue = function() {
+FieldVerticalSeparatorClass.prototype.getValue = function(this: FieldVerticalSeparatorInstance): null {
   return null;
 };
 
@@ -120,10 +148,9 @@ Blockly.FieldVerticalSeparator.prototype.getValue = function() {
  * @param {?string} src New value.
  * @override
  */
-Blockly.FieldVerticalSeparator.prototype.setValue = function(
-    /* eslint-disable no-unused-vars */ src
-    /* eslint-enable no-unused-vars */) {
-  return;
+FieldVerticalSeparatorClass.prototype.setValue = function(
+    this: FieldVerticalSeparatorInstance, _src: string | null): void {
+  // No-op: the separator has no value.
 };
 
 /**
@@ -131,17 +158,16 @@ Blockly.FieldVerticalSeparator.prototype.setValue = function(
  * @param {?string} alt New text.
  * @override
  */
-Blockly.FieldVerticalSeparator.prototype.setText = function(
-    /* eslint-disable no-unused-vars */ alt
-    /* eslint-enable no-unused-vars */) {
-  return;
+FieldVerticalSeparatorClass.prototype.setText = function(
+    this: FieldVerticalSeparatorInstance, _alt: string | null): void {
+  // No-op: the separator has no text.
 };
 
 /**
  * Separator lines are fixed width, no need to render.
  * @private
  */
-Blockly.FieldVerticalSeparator.prototype.render_ = function() {
+FieldVerticalSeparatorClass.prototype.render_ = function(this: FieldVerticalSeparatorInstance): void {
   // NOP
 };
 
@@ -149,9 +175,9 @@ Blockly.FieldVerticalSeparator.prototype.render_ = function() {
  * Separator lines are fixed width, no need to update.
  * @private
  */
-Blockly.FieldVerticalSeparator.prototype.updateWidth = function() {
+FieldVerticalSeparatorClass.prototype.updateWidth = function(this: FieldVerticalSeparatorInstance): void {
   // NOP
 };
 
 Blockly.Field.register(
-    'field_vertical_separator', Blockly.FieldVerticalSeparator);
+    'field_vertical_separator', FieldVerticalSeparatorClass);

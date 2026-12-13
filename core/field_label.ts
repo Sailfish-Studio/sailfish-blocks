@@ -23,8 +23,14 @@
  * @author fraser@google.com (Neil Fraser)
  */
 
-import goog from '../closure-library/closure/goog/base.js';
+import goog from './closure.ts';
 import Blockly from './blockly_namespace.ts';
+import {defineClass, inherits} from './closure.ts';
+import type {
+  FieldBaseInstance,
+  FieldConstructorBase,
+  SvgElementWithTooltip
+} from './types.ts';
 import './field.js';
 import './tooltip.js';
 import '../closure-library/closure/goog/dom/dom.js';
@@ -38,12 +44,29 @@ import '../closure-library/closure/goog/useragent/useragent.js';
  * @extends {Blockly.Field}
  * @constructor
  */
-Blockly.FieldLabel = function(text, opt_class) {
+export interface FieldLabelInstance extends FieldBaseInstance {
+  class_?: string;
+  textElement_: SvgElementWithTooltip | null;
+}
+
+interface FieldLabelConstructor extends FieldConstructorBase {
+  new (text: string, opt_class?: string): FieldLabelInstance;
+  prototype: FieldLabelInstance;
+  fromJson(options: Record<string, unknown>): FieldLabelInstance;
+}
+
+/**
+ * Class for a non-editable field.
+ */
+function FieldLabel(this: FieldLabelInstance, text: string, opt_class?: string): void {
   this.size_ = new goog.math.Size(0, 0);
   this.class_ = opt_class;
   this.setValue(text);
-};
-goog.inherits(Blockly.FieldLabel, Blockly.Field);
+}
+
+const FieldLabelClass = defineClass<FieldLabelConstructor>(FieldLabel);
+inherits(FieldLabelClass, Blockly.Field);
+Blockly.FieldLabel = FieldLabelClass;
 
 /**
  * Construct a FieldLabel from a JSON arg object,
@@ -53,9 +76,9 @@ goog.inherits(Blockly.FieldLabel, Blockly.Field);
  * @package
  * @nocollapse
  */
-Blockly.FieldLabel.fromJson = function(options) {
+FieldLabelClass.fromJson = function(options: Record<string, unknown>): FieldLabelInstance {
   var text = Blockly.utils.replaceMessageReferences(options['text']);
-  return new Blockly.FieldLabel(text, options['class']);
+  return new FieldLabelClass(text, options['class'] as string | undefined);
 };
 
 /**
@@ -63,7 +86,7 @@ Blockly.FieldLabel.fromJson = function(options) {
  * @type {boolean}
  * @public
  */
-Blockly.FieldLabel.prototype.EDITABLE = false;
+FieldLabelClass.prototype.EDITABLE = false;
 
 /**
  * Serializable fields are saved by the XML renderer, non-serializable fields
@@ -71,12 +94,12 @@ Blockly.FieldLabel.prototype.EDITABLE = false;
  * @type {boolean}
  * @public
  */
-Blockly.FieldLabel.prototype.SERIALIZABLE = false;
+FieldLabelClass.prototype.SERIALIZABLE = false;
 
 /**
  * Install this text on a block.
  */
-Blockly.FieldLabel.prototype.init = function() {
+FieldLabelClass.prototype.init = function(this: FieldLabelInstance): void {
   if (this.textElement_) {
     // Text has already been initialized once.
     return;
@@ -96,7 +119,7 @@ Blockly.FieldLabel.prototype.init = function() {
   if (!this.visible_) {
     this.textElement_.style.display = 'none';
   }
-  this.sourceBlock_.getSvgRoot().appendChild(this.textElement_);
+  this.sourceBlock_?.getSvgRoot().appendChild(this.textElement_);
 
   // Configure the field to be transparent with respect to tooltips.
   this.textElement_.tooltip = this.sourceBlock_;
@@ -108,7 +131,7 @@ Blockly.FieldLabel.prototype.init = function() {
 /**
  * Dispose of all DOM objects belonging to this text.
  */
-Blockly.FieldLabel.prototype.dispose = function() {
+FieldLabelClass.prototype.dispose = function(this: FieldLabelInstance): void {
   goog.dom.removeNode(this.textElement_);
   this.textElement_ = null;
 };
@@ -118,8 +141,8 @@ Blockly.FieldLabel.prototype.dispose = function() {
  * Used for measuring the size and for positioning.
  * @return {!Element} The group element.
  */
-Blockly.FieldLabel.prototype.getSvgRoot = function() {
-  return /** @type {!Element} */ (this.textElement_);
+FieldLabelClass.prototype.getSvgRoot = function(this: FieldLabelInstance): Element {
+  return this.textElement_ as Element;
 };
 
 /**
@@ -127,8 +150,10 @@ Blockly.FieldLabel.prototype.getSvgRoot = function() {
  * @param {string|!Element} newTip Text for tooltip or a parent element to
  *     link to for its tooltip.
  */
-Blockly.FieldLabel.prototype.setTooltip = function(newTip) {
-  this.textElement_.tooltip = newTip;
+FieldLabelClass.prototype.setTooltip = function(this: FieldLabelInstance, newTip: unknown): void {
+  if (this.textElement_) {
+    this.textElement_.tooltip = newTip;
+  }
 };
 
-Blockly.Field.register('field_label', Blockly.FieldLabel);
+Blockly.Field.register('field_label', FieldLabelClass);

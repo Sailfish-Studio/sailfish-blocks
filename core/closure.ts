@@ -13,8 +13,23 @@ export interface GoogGlobal extends Record<string, unknown> {
   console?: Console;
 }
 
+export interface GoogSize {
+  width: number;
+  height: number;
+}
+
+export interface GoogMath {
+  Size: new (width: number, height: number) => GoogSize;
+  [key: string]: unknown;
+}
+
+export interface GoogDom {
+  removeNode(node: Node | null): void;
+  [key: string]: unknown;
+}
+
 export interface GoogStyle {
-  getSize(element: Element): {width: number; height: number};
+  getSize(element: Element): GoogSize;
   [key: string]: unknown;
 }
 
@@ -25,6 +40,9 @@ export interface GoogApi {
   getMsg(str: string, values?: Record<string, string>): string;
   getMsgOrig(str: string, values?: Record<string, string>): string;
   style: GoogStyle;
+  math: GoogMath;
+  dom: GoogDom;
+  userAgent: Record<string, unknown>;
   [key: string]: unknown;
 }
 

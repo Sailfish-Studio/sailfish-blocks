@@ -53,7 +53,7 @@ export interface ColoursApi {
   [key: string]: ColourValue;
 }
 
-import type {BlockLike, FieldLike, WorkspaceLike} from './types.ts';
+import type {BlockLike, FieldLike, SvgElementWithTooltip, WorkspaceLike} from './types.ts';
 
 export interface FieldDropdownThis {
   sourceBlock_: BlockLike;
@@ -104,10 +104,11 @@ export interface EventsApi {
   VAR_CREATE: string;
   VAR_DELETE: string;
   VAR_RENAME: string;
+  isEnabled(): boolean;
   BlockChange: new (
     block: unknown,
     type: string,
-    name: string | null,
+    name: string | null | undefined,
     oldValue: unknown,
     newValue: unknown
   ) => unknown;
@@ -130,6 +131,21 @@ export interface WorkspaceConstructor {
 
 export interface UtilsApi {
   genUid(): string;
+  replaceMessageReferences(text: unknown): string;
+  createSvgElement(
+    name: string,
+    attrs: Record<string, unknown>,
+    parent: Element | null
+  ): SvgElementWithTooltip;
+  addClass(element: Element, className: string): void;
+  removeClass(element: Element, className: string): void;
+  hasClass(element: Element, className: string): boolean;
+  getRelativeXY(element: Element): {x: number; y: number};
+  [key: string]: unknown;
+}
+
+export interface TooltipApi {
+  bindMouseEvents(element: Element): void;
   [key: string]: unknown;
 }
 
@@ -196,6 +212,20 @@ export interface BlocklyNamespace {
   Variables: VariablesApi;
   Workspace: WorkspaceConstructor;
   utils: UtilsApi;
+  Tooltip: TooltipApi;
+  Field: import('./types.ts').FieldConstructorBase;
+  FieldTextInput: import('./types.ts').FieldConstructorBase;
+  BlockSvg: Record<string, unknown>;
+  mainWorkspace: import('./types.ts').WorkspaceLike | null;
+  bindEvent_(
+    node: EventTarget,
+    eventName: string,
+    thisObject: unknown,
+    func: Function
+  ): unknown[];
+  unbindEvent_(bindData: unknown[]): void;
+  WidgetDiv: {hide(opt_initialized?: boolean): void; [key: string]: unknown};
+  Touch: {clearTouchIdentifier(): void; [key: string]: unknown};
   scratchBlocksUtils: {compareStrings(a: string, b: string): number; [key: string]: unknown};
   Msg: Record<string, string>;
   Blocks: BlocksApi;

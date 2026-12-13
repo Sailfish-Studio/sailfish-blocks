@@ -26,7 +26,7 @@
 
 import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
-import './field_label.js';
+import './field_label.ts';
 
 /**
  * Class for a variable getter field.

@@ -23,8 +23,12 @@
  * @author fenichel@google.com (Rachel Fenichel)
  */
 
-import goog from '../closure-library/closure/goog/base.js';
+import goog from './closure.ts';
 import Blockly from './blockly_namespace.ts';
+import {defineClass, inherits} from './closure.ts';
+import type {BlockLike, ConnectionLike} from './types.ts';
+import type {EventConstructorBase, EventInstanceBase} from './blockly_namespace.ts';
+import type {GoogCoordinate} from './closure.ts';
 import './events.js';
 import './events_abstract.ts';
 import '../closure-library/closure/goog/array/array.js';
@@ -36,24 +40,53 @@ import '../closure-library/closure/goog/math/coordinate.js';
  * @extends {Blockly.Events.Abstract}
  * @constructor
  */
-Blockly.Events.BlockBase = function(block) {
-  Blockly.Events.BlockBase.superClass_.constructor.call(this);
+interface AbstractPrototype {
+  constructor: {call(thisArg: unknown): void};
+  toJson(this: EventInstanceBase): Record<string, unknown>;
+  fromJson(this: EventInstanceBase, json: Record<string, unknown>): void;
+}
+
+const AbstractProto = Blockly.Events.Abstract.prototype as unknown as AbstractPrototype;
+
+export interface BlockBaseInstance extends EventInstanceBase {
+  blockId: string;
+}
+
+interface BlockBaseConstructor extends EventConstructorBase<BlockBaseInstance> {
+  prototype: BlockBaseInstance;
+}
+
+/**
+ * Abstract class for a block event.
+ */
+function BlockBase(this: BlockBaseInstance, block: BlockLike): void {
+  AbstractProto.constructor.call(this);
 
   /**
    * The block id for the block this event pertains to
-   * @type {string}
    */
   this.blockId = block.id;
   this.workspaceId = block.workspace.id;
-};
-goog.inherits(Blockly.Events.BlockBase, Blockly.Events.Abstract);
+}
+
+const BlockBaseClass = defineClass<BlockBaseConstructor>(BlockBase);
+inherits(BlockBaseClass, Blockly.Events.Abstract);
+Blockly.Events.BlockBase = BlockBaseClass;
+
+interface BlockBasePrototype {
+  constructor: {call(thisArg: unknown, block?: BlockLike): void};
+  toJson(this: EventInstanceBase): Record<string, unknown>;
+  fromJson(this: EventInstanceBase, json: Record<string, unknown>): void;
+}
+
+const BlockBaseProto = BlockBaseClass.prototype as unknown as BlockBasePrototype;
 
 /**
  * Encode the event as JSON.
  * @return {!Object} JSON representation.
  */
-Blockly.Events.BlockBase.prototype.toJson = function() {
-  var json = Blockly.Events.BlockBase.superClass_.toJson.call(this);
+BlockBaseClass.prototype.toJson = function(this: BlockBaseInstance): Record<string, unknown> {
+  var json = AbstractProto.toJson.call(this);
   json['blockId'] = this.blockId;
   return json;
 };
@@ -62,9 +95,9 @@ Blockly.Events.BlockBase.prototype.toJson = function() {
  * Decode the JSON event.
  * @param {!Object} json JSON representation.
  */
-Blockly.Events.BlockBase.prototype.fromJson = function(json) {
-  Blockly.Events.BlockBase.superClass_.toJson.call(this);
-  this.blockId = json['blockId'];
+BlockBaseClass.prototype.fromJson = function(this: BlockBaseInstance, json: Record<string, unknown>): void {
+  AbstractProto.toJson.call(this);
+  this.blockId = String(json['blockId']);
 };
 
 /**
@@ -77,17 +110,37 @@ Blockly.Events.BlockBase.prototype.fromJson = function(json) {
  * @extends {Blockly.Events.BlockBase}
  * @constructor
  */
-Blockly.Events.Change = function(block, element, name, oldValue, newValue) {
+export interface ChangeInstance extends BlockBaseInstance {
+  element: string;
+  name: string | null;
+  oldValue: unknown;
+  newValue: unknown;
+}
+
+interface ChangeConstructor extends EventConstructorBase<ChangeInstance> {
+  new (block: BlockLike | null, element: string, name: string | null,
+       oldValue: unknown, newValue: unknown): ChangeInstance;
+  prototype: ChangeInstance;
+}
+
+/**
+ * Class for a block change event.
+ */
+function Change(this: ChangeInstance, block: BlockLike | null, element: string,
+    name: string | null, oldValue: unknown, newValue: unknown): void {
   if (!block) {
     return;  // Blank event to be populated by fromJson.
   }
-  Blockly.Events.Change.superClass_.constructor.call(this, block);
+  BlockBaseProto.constructor.call(this, block);
   this.element = element;
   this.name = name;
   this.oldValue = oldValue;
   this.newValue = newValue;
-};
-goog.inherits(Blockly.Events.Change, Blockly.Events.BlockBase);
+}
+
+const ChangeClass = defineClass<ChangeConstructor>(Change);
+inherits(ChangeClass, BlockBaseClass);
+Blockly.Events.Change = ChangeClass;
 
 /**
  * Class for a block change event.
@@ -99,20 +152,20 @@ goog.inherits(Blockly.Events.Change, Blockly.Events.BlockBase);
  * @extends {Blockly.Events.BlockBase}
  * @constructor
  */
-Blockly.Events.BlockChange = Blockly.Events.Change;
+Blockly.Events.BlockChange = ChangeClass;
 
 /**
  * Type of this event.
  * @type {string}
  */
-Blockly.Events.Change.prototype.type = Blockly.Events.CHANGE;
+ChangeClass.prototype.type = Blockly.Events.CHANGE;
 
 /**
  * Encode the event as JSON.
  * @return {!Object} JSON representation.
  */
-Blockly.Events.Change.prototype.toJson = function() {
-  var json = Blockly.Events.Change.superClass_.toJson.call(this);
+ChangeClass.prototype.toJson = function(this: ChangeInstance): Record<string, unknown> {
+  var json = BlockBaseProto.toJson.call(this);
   json['element'] = this.element;
   if (this.name) {
     json['name'] = this.name;
@@ -125,10 +178,10 @@ Blockly.Events.Change.prototype.toJson = function() {
  * Decode the JSON event.
  * @param {!Object} json JSON representation.
  */
-Blockly.Events.Change.prototype.fromJson = function(json) {
-  Blockly.Events.Change.superClass_.fromJson.call(this, json);
-  this.element = json['element'];
-  this.name = json['name'];
+ChangeClass.prototype.fromJson = function(this: ChangeInstance, json: Record<string, unknown>): void {
+  BlockBaseProto.fromJson.call(this, json);
+  this.element = String(json['element']);
+  this.name = json['name'] as string | null;
   this.newValue = json['newValue'];
 };
 
@@ -136,7 +189,7 @@ Blockly.Events.Change.prototype.fromJson = function(json) {
  * Does this event record any change of state?
  * @return {boolean} False if something changed.
  */
-Blockly.Events.Change.prototype.isNull = function() {
+ChangeClass.prototype.isNull = function(this: ChangeInstance): boolean {
   return this.oldValue == this.newValue;
 };
 
@@ -144,7 +197,7 @@ Blockly.Events.Change.prototype.isNull = function() {
  * Run a change event.
  * @param {boolean} forward True if run forward, false if run backward (undo).
  */
-Blockly.Events.Change.prototype.run = function(forward) {
+ChangeClass.prototype.run = function(this: ChangeInstance, forward: boolean): void {
   var workspace = this.getEventWorkspace_();
   var block = workspace.getBlockById(this.blockId);
   if (!block) {
@@ -157,8 +210,8 @@ Blockly.Events.Change.prototype.run = function(forward) {
   }
   var value = forward ? this.newValue : this.oldValue;
   switch (this.element) {
-    case 'field':
-      var field = block.getField(this.name);
+    case 'field': {
+      var field = block.getField(this.name ?? '');
       if (field) {
         // Run the validator for any side-effects it may have.
         // The validator's opinion on validity is ignored.
@@ -168,32 +221,34 @@ Blockly.Events.Change.prototype.run = function(forward) {
         console.warn("Can't set non-existent field: " + this.name);
       }
       break;
+    }
     case 'comment':
-      block.setCommentText(value || null);
+      block.setCommentText(value ? String(value) : null);
       break;
     case 'collapsed':
-      block.setCollapsed(value);
+      block.setCollapsed(!!value);
       break;
     case 'disabled':
       block.setDisabled(value);
       break;
     case 'inline':
-      block.setInputsInline(value);
+      block.setInputsInline(!!value);
       break;
-    case 'mutation':
+    case 'mutation': {
       var oldMutation = '';
       if (block.mutationToDom) {
         var oldMutationDom = block.mutationToDom();
-        oldMutation = oldMutationDom && Blockly.Xml.domToText(oldMutationDom);
+        oldMutation = oldMutationDom ? Blockly.Xml.domToText(oldMutationDom) : '';
       }
       if (block.domToMutation) {
-        value = value || '<mutation></mutation>';
-        var dom = Blockly.Xml.textToDom('<xml>' + value + '</xml>');
-        block.domToMutation(dom.firstChild);
+        var mutationValue = value || '<mutation></mutation>';
+        var dom = Blockly.Xml.textToDom('<xml>' + mutationValue + '</xml>');
+        block.domToMutation(dom.firstElementChild);
       }
-      Blockly.Events.fire(new Blockly.Events.Change(
+      Blockly.Events.fire(new ChangeClass(
           block, 'mutation', null, oldMutation, value));
       break;
+    }
     default:
       console.warn('Unknown change type: ' + this.element);
   }
@@ -205,11 +260,24 @@ Blockly.Events.Change.prototype.run = function(forward) {
  * @extends {Blockly.Events.BlockBase}
  * @constructor
  */
-Blockly.Events.Create = function(block) {
+export interface CreateInstance extends BlockBaseInstance {
+  xml: Element;
+  ids: string[];
+}
+
+interface CreateConstructor extends EventConstructorBase<CreateInstance> {
+  new (block: BlockLike | null): CreateInstance;
+  prototype: CreateInstance;
+}
+
+/**
+ * Class for a block creation event.
+ */
+function Create(this: CreateInstance, block: BlockLike | null): void {
   if (!block) {
     return;  // Blank event to be populated by fromJson.
   }
-  Blockly.Events.Create.superClass_.constructor.call(this, block);
+  BlockBaseProto.constructor.call(this, block);
 
   if (block.workspace.rendered) {
     this.xml = Blockly.Xml.blockToDomWithXY(block);
@@ -217,8 +285,11 @@ Blockly.Events.Create = function(block) {
     this.xml = Blockly.Xml.blockToDom(block);
   }
   this.ids = Blockly.Events.getDescendantIds_(block);
-};
-goog.inherits(Blockly.Events.Create, Blockly.Events.BlockBase);
+}
+
+const CreateClass = defineClass<CreateConstructor>(Create);
+inherits(CreateClass, BlockBaseClass);
+Blockly.Events.Create = CreateClass;
 
 /**
  * Class for a block creation event.
@@ -226,20 +297,20 @@ goog.inherits(Blockly.Events.Create, Blockly.Events.BlockBase);
  * @extends {Blockly.Events.BlockBase}
  * @constructor
  */
-Blockly.Events.BlockCreate = Blockly.Events.Create;
+Blockly.Events.BlockCreate = CreateClass;
 
 /**
  * Type of this event.
  * @type {string}
  */
-Blockly.Events.Create.prototype.type = Blockly.Events.CREATE;
+CreateClass.prototype.type = Blockly.Events.CREATE;
 
 /**
  * Encode the event as JSON.
  * @return {!Object} JSON representation.
  */
-Blockly.Events.Create.prototype.toJson = function() {
-  var json = Blockly.Events.Create.superClass_.toJson.call(this);
+CreateClass.prototype.toJson = function(this: CreateInstance): Record<string, unknown> {
+  var json = BlockBaseProto.toJson.call(this);
   json['xml'] = Blockly.Xml.domToText(this.xml);
   json['ids'] = this.ids;
   return json;
@@ -249,24 +320,25 @@ Blockly.Events.Create.prototype.toJson = function() {
  * Decode the JSON event.
  * @param {!Object} json JSON representation.
  */
-Blockly.Events.Create.prototype.fromJson = function(json) {
-  Blockly.Events.Create.superClass_.fromJson.call(this, json);
-  this.xml = Blockly.Xml.textToDom('<xml>' + json['xml'] + '</xml>').firstChild;
-  this.ids = json['ids'];
+CreateClass.prototype.fromJson = function(this: CreateInstance, json: Record<string, unknown>): void {
+  BlockBaseProto.fromJson.call(this, json);
+  var dom = Blockly.Xml.textToDom('<xml>' + String(json['xml']) + '</xml>');
+  this.xml = dom.firstElementChild as Element;
+  this.ids = json['ids'] as string[];
 };
 
 /**
  * Run a creation event.
  * @param {boolean} forward True if run forward, false if run backward (undo).
  */
-Blockly.Events.Create.prototype.run = function(forward) {
+CreateClass.prototype.run = function(this: CreateInstance, forward: boolean): void {
   var workspace = this.getEventWorkspace_();
   if (forward) {
     var xml = goog.dom.createDom('xml');
     xml.appendChild(this.xml);
     Blockly.Xml.domToWorkspace(xml, workspace);
   } else {
-    for (var i = 0, id; id = this.ids[i]; i++) {
+    for (const id of this.ids) {
       var block = workspace.getBlockById(id);
       if (block) {
         block.dispose(false, false);
@@ -284,14 +356,27 @@ Blockly.Events.Create.prototype.run = function(forward) {
  * @extends {Blockly.Events.BlockBase}
  * @constructor
  */
-Blockly.Events.Delete = function(block) {
+export interface DeleteInstance extends BlockBaseInstance {
+  oldXml: Element;
+  ids: string[];
+}
+
+interface DeleteConstructor extends EventConstructorBase<DeleteInstance> {
+  new (block: BlockLike | null): DeleteInstance;
+  prototype: DeleteInstance;
+}
+
+/**
+ * Class for a block deletion event.
+ */
+function Delete(this: DeleteInstance, block: BlockLike | null): void {
   if (!block) {
     return;  // Blank event to be populated by fromJson.
   }
   if (block.getParent()) {
     throw 'Connected blocks cannot be deleted.';
   }
-  Blockly.Events.Delete.superClass_.constructor.call(this, block);
+  BlockBaseProto.constructor.call(this, block);
 
   if (block.workspace.rendered) {
     this.oldXml = Blockly.Xml.blockToDomWithXY(block);
@@ -299,8 +384,11 @@ Blockly.Events.Delete = function(block) {
     this.oldXml = Blockly.Xml.blockToDom(block);
   }
   this.ids = Blockly.Events.getDescendantIds_(block);
-};
-goog.inherits(Blockly.Events.Delete, Blockly.Events.BlockBase);
+}
+
+const DeleteClass = defineClass<DeleteConstructor>(Delete);
+inherits(DeleteClass, BlockBaseClass);
+Blockly.Events.Delete = DeleteClass;
 
 /**
  * Class for a block deletion event.
@@ -308,20 +396,20 @@ goog.inherits(Blockly.Events.Delete, Blockly.Events.BlockBase);
  * @extends {Blockly.Events.BlockBase}
  * @constructor
  */
-Blockly.Events.BlockDelete = Blockly.Events.Delete;
+Blockly.Events.BlockDelete = DeleteClass;
 
 /**
  * Type of this event.
  * @type {string}
  */
-Blockly.Events.Delete.prototype.type = Blockly.Events.DELETE;
+DeleteClass.prototype.type = Blockly.Events.DELETE;
 
 /**
  * Encode the event as JSON.
  * @return {!Object} JSON representation.
  */
-Blockly.Events.Delete.prototype.toJson = function() {
-  var json = Blockly.Events.Delete.superClass_.toJson.call(this);
+DeleteClass.prototype.toJson = function(this: DeleteInstance): Record<string, unknown> {
+  var json = BlockBaseProto.toJson.call(this);
   json['ids'] = this.ids;
   return json;
 };
@@ -330,19 +418,19 @@ Blockly.Events.Delete.prototype.toJson = function() {
  * Decode the JSON event.
  * @param {!Object} json JSON representation.
  */
-Blockly.Events.Delete.prototype.fromJson = function(json) {
-  Blockly.Events.Delete.superClass_.fromJson.call(this, json);
-  this.ids = json['ids'];
+DeleteClass.prototype.fromJson = function(this: DeleteInstance, json: Record<string, unknown>): void {
+  BlockBaseProto.fromJson.call(this, json);
+  this.ids = json['ids'] as string[];
 };
 
 /**
  * Run a deletion event.
  * @param {boolean} forward True if run forward, false if run backward (undo).
  */
-Blockly.Events.Delete.prototype.run = function(forward) {
+DeleteClass.prototype.run = function(this: DeleteInstance, forward: boolean): void {
   var workspace = this.getEventWorkspace_();
   if (forward) {
-    for (var i = 0, id; id = this.ids[i]; i++) {
+    for (const id of this.ids) {
       var block = workspace.getBlockById(id);
       if (block) {
         block.dispose(false, false);
@@ -364,17 +452,45 @@ Blockly.Events.Delete.prototype.run = function(forward) {
  * @extends {Blockly.Events.BlockBase}
  * @constructor
  */
-Blockly.Events.Move = function(block) {
+export interface BlockLocation {
+  parentId?: string;
+  inputName?: string;
+  coordinate?: GoogCoordinate;
+}
+
+export interface MoveInstance extends BlockBaseInstance {
+  oldParentId?: string;
+  oldInputName?: string;
+  oldCoordinate?: GoogCoordinate;
+  newParentId?: string;
+  newInputName?: string;
+  newCoordinate?: GoogCoordinate;
+  recordNew(): void;
+  currentLocation_(): BlockLocation;
+}
+
+interface MoveConstructor extends EventConstructorBase<MoveInstance> {
+  new (block: BlockLike | null): MoveInstance;
+  prototype: MoveInstance;
+}
+
+/**
+ * Class for a block move event.  Created before the move.
+ */
+function Move(this: MoveInstance, block: BlockLike | null): void {
   if (!block) {
     return;  // Blank event to be populated by fromJson.
   }
-  Blockly.Events.Move.superClass_.constructor.call(this, block);
+  BlockBaseProto.constructor.call(this, block);
   var location = this.currentLocation_();
   this.oldParentId = location.parentId;
   this.oldInputName = location.inputName;
   this.oldCoordinate = location.coordinate;
-};
-goog.inherits(Blockly.Events.Move, Blockly.Events.BlockBase);
+}
+
+const MoveClass = defineClass<MoveConstructor>(Move);
+inherits(MoveClass, BlockBaseClass);
+Blockly.Events.Move = MoveClass;
 
 /**
  * Class for a block move event.  Created before the move.
@@ -382,20 +498,20 @@ goog.inherits(Blockly.Events.Move, Blockly.Events.BlockBase);
  * @extends {Blockly.Events.BlockBase}
  * @constructor
  */
-Blockly.Events.BlockMove = Blockly.Events.Move;
+Blockly.Events.BlockMove = MoveClass;
 
 /**
  * Type of this event.
  * @type {string}
  */
-Blockly.Events.Move.prototype.type = Blockly.Events.MOVE;
+MoveClass.prototype.type = Blockly.Events.MOVE;
 
 /**
  * Encode the event as JSON.
  * @return {!Object} JSON representation.
  */
-Blockly.Events.Move.prototype.toJson = function() {
-  var json = Blockly.Events.Move.superClass_.toJson.call(this);
+MoveClass.prototype.toJson = function(this: MoveInstance): Record<string, unknown> {
+  var json = BlockBaseProto.toJson.call(this);
   if (this.newParentId) {
     json['newParentId'] = this.newParentId;
   }
@@ -413,21 +529,21 @@ Blockly.Events.Move.prototype.toJson = function() {
  * Decode the JSON event.
  * @param {!Object} json JSON representation.
  */
-Blockly.Events.Move.prototype.fromJson = function(json) {
-  Blockly.Events.Move.superClass_.fromJson.call(this, json);
-  this.newParentId = json['newParentId'];
-  this.newInputName = json['newInputName'];
+MoveClass.prototype.fromJson = function(this: MoveInstance, json: Record<string, unknown>): void {
+  BlockBaseProto.fromJson.call(this, json);
+  this.newParentId = json['newParentId'] as string | undefined;
+  this.newInputName = json['newInputName'] as string | undefined;
   if (json['newCoordinate']) {
-    var xy = json['newCoordinate'].split(',');
-    this.newCoordinate =
-        new goog.math.Coordinate(parseFloat(xy[0]), parseFloat(xy[1]));
+    var xy = String(json['newCoordinate']).split(',');
+    this.newCoordinate = new goog.math.Coordinate(
+        parseFloat(xy[0] ?? '0'), parseFloat(xy[1] ?? '0'));
   }
 };
 
 /**
  * Record the block's new location.  Called after the move.
  */
-Blockly.Events.Move.prototype.recordNew = function() {
+MoveClass.prototype.recordNew = function(this: MoveInstance): void {
   var location = this.currentLocation_();
   this.newParentId = location.parentId;
   this.newInputName = location.inputName;
@@ -440,16 +556,22 @@ Blockly.Events.Move.prototype.recordNew = function() {
  * @return {!Object} Collection of location info.
  * @private
  */
-Blockly.Events.Move.prototype.currentLocation_ = function() {
+MoveClass.prototype.currentLocation_ = function(this: MoveInstance): BlockLocation {
   var workspace = Blockly.Workspace.getById(this.workspaceId);
+  if (!workspace) {
+    return {};
+  }
   var block = workspace.getBlockById(this.blockId);
-  var location = {};
+  if (!block) {
+    return {};
+  }
+  var location: BlockLocation = {};
   var parent = block.getParent();
   if (parent) {
     location.parentId = parent.id;
     var input = parent.getInputWithBlock(block);
     if (input) {
-      location.inputName = input.name;
+      location.inputName = String(input.name);
     }
   } else {
     var blockXY = block.getRelativeToSurfaceXY();
@@ -465,7 +587,7 @@ Blockly.Events.Move.prototype.currentLocation_ = function() {
  * Does this event record any change of state?
  * @return {boolean} False if something changed.
  */
-Blockly.Events.Move.prototype.isNull = function() {
+MoveClass.prototype.isNull = function(this: MoveInstance): boolean {
   return this.oldParentId == this.newParentId &&
       this.oldInputName == this.newInputName &&
       goog.math.Coordinate.equals(this.oldCoordinate, this.newCoordinate);
@@ -475,7 +597,7 @@ Blockly.Events.Move.prototype.isNull = function() {
  * Run a move event.
  * @param {boolean} forward True if run forward, false if run backward (undo).
  */
-Blockly.Events.Move.prototype.run = function(forward) {
+MoveClass.prototype.run = function(this: MoveInstance, forward: boolean): void {
   var workspace = this.getEventWorkspace_();
   var block = workspace.getBlockById(this.blockId);
   if (!block) {
@@ -485,7 +607,7 @@ Blockly.Events.Move.prototype.run = function(forward) {
   var parentId = forward ? this.newParentId : this.oldParentId;
   var inputName = forward ? this.newInputName : this.oldInputName;
   var coordinate = forward ? this.newCoordinate : this.oldCoordinate;
-  var parentBlock = null;
+  var parentBlock: BlockLike | null = null;
   if (parentId) {
     parentBlock = workspace.getBlockById(parentId);
     if (!parentBlock) {
@@ -500,18 +622,18 @@ Blockly.Events.Move.prototype.run = function(forward) {
     var xy = block.getRelativeToSurfaceXY();
     var rtlAwareX = workspace.RTL ? workspace.getWidth() - coordinate.x : coordinate.x;
     block.moveBy(rtlAwareX - xy.x, coordinate.y - xy.y);
-  } else {
+  } else if (parentBlock) {
     var blockConnection = block.outputConnection || block.previousConnection;
-    var parentConnection;
+    var parentConnection: ConnectionLike | null = null;
     if (inputName) {
-      var input = parentBlock.getInput(inputName);
+      var input = parentBlock.getInput(inputName ?? '');
       if (input) {
         parentConnection = input.connection;
       }
-    } else if (blockConnection.type == Blockly.PREVIOUS_STATEMENT) {
+    } else if (blockConnection && blockConnection.type == Blockly.PREVIOUS_STATEMENT) {
       parentConnection = parentBlock.nextConnection;
     }
-    if (parentConnection) {
+    if (blockConnection && parentConnection) {
       blockConnection.connect(parentConnection);
     } else {
       console.warn("Can't connect to non-existent input: " + inputName);

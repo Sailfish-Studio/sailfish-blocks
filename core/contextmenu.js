@@ -30,7 +30,7 @@
 
 import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
-import './block_events.js';
+import './block_events.ts';
 import './scratch_blocks_utils.js';
 import './utils.js';
 import './ui_menu_utils.js';

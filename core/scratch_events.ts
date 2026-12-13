@@ -29,7 +29,7 @@ import {defineClass, inherits} from './closure.ts';
 import type {BlockLike} from './types.ts';
 import type {EventConstructorBase, EventInstanceBase} from './blockly_namespace.ts';
 import './events.js';
-import './block_events.js';
+import './block_events.ts';
 import '../closure-library/closure/goog/array/array.js';
 import '../closure-library/closure/goog/math/coordinate.js';
 

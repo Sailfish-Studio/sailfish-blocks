@@ -134,6 +134,11 @@ export interface EventsApi {
   VAR_CREATE: string;
   VAR_DELETE: string;
   VAR_RENAME: string;
+  CHANGE: string;
+  CREATE: string;
+  DELETE: string;
+  MOVE: string;
+  getDescendantIds_(block: BlockLike): string[];
   isEnabled(): boolean;
   BlockChange: new (
     block: unknown,
@@ -149,13 +154,15 @@ export interface XmlApi {
   domToText(dom: Node): string;
   textToDom(text: string): Element;
   blockToDom(block: unknown, opt_noId?: boolean): Element;
+  blockToDomWithXY(block: unknown): Element;
+  domToWorkspace(xml: Element, workspace: unknown): string[];
   [key: string]: unknown;
 }
 
 export interface WorkspaceConstructor {
   new (...args: unknown[]): import('./types.ts').WorkspaceLike;
   prototype: import('./types.ts').WorkspaceLike;
-  getById(id: string | undefined): import('./types.ts').WorkspaceLike | null;
+  getById(id: string | null | undefined): import('./types.ts').WorkspaceLike | null;
   [key: string]: unknown;
 }
 
@@ -241,6 +248,7 @@ export interface BlocklyNamespace {
   Xml: XmlApi;
   Variables: VariablesApi;
   Workspace: WorkspaceConstructor;
+  PREVIOUS_STATEMENT: number;
   utils: UtilsApi;
   Tooltip: TooltipApi;
   Field: import('./types.ts').FieldConstructorBase;

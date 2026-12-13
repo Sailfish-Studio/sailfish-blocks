@@ -30,7 +30,7 @@ import './colours.ts';
 import './comment.js';
 import './scratch_block_comment.js';
 import './connection.js';
-import './block_events.js';
+import './block_events.ts';
 import './extensions.js';
 import './field_label_serializable.js';
 import './field_variable_getter.js';

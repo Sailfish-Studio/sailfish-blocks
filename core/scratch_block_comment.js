@@ -26,7 +26,7 @@
 import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
 import './comment.js';
-import './block_events.js';
+import './block_events.ts';
 import './ui_events.js';
 import './icon.js';
 import './scratch_bubble.js';

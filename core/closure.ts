@@ -18,13 +18,23 @@ export interface GoogSize {
   height: number;
 }
 
+export interface GoogCoordinate {
+  x: number;
+  y: number;
+}
+
 export interface GoogMath {
   Size: new (width: number, height: number) => GoogSize;
+  Coordinate: {
+    new (x: number, y: number): GoogCoordinate;
+    equals(a: GoogCoordinate | null | undefined, b: GoogCoordinate | null | undefined): boolean;
+  };
   [key: string]: unknown;
 }
 
 export interface GoogDom {
   removeNode(node: Node | null): void;
+  createDom(tagName: string): Element;
   [key: string]: unknown;
 }
 

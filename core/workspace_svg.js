@@ -30,7 +30,7 @@ import './connection_db.js';
 import './constants.ts';
 import './data_category.js';
 import './dropdowndiv.js';
-import './block_events.js';
+import './block_events.ts';
 import './gesture.js';
 import './grid.js';
 import './options.ts';

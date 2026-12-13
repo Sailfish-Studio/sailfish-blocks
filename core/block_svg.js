@@ -29,7 +29,7 @@ import './block.js';
 import './block_animations.js';
 import './contextmenu.js';
 import './ui_events.js';
-import './block_events.js';
+import './block_events.ts';
 import './grid.js';
 import './rendered_connection.js';
 import './scratch_blocks_utils.js';

@@ -8,7 +8,7 @@ import './core/block.js';
 import './core/block_animations.js';
 import './core/block_drag_surface.js';
 import './core/block_dragger.js';
-import './core/block_events.js';
+import './core/block_events.ts';
 import './core/block_render_svg_horizontal.js';
 import './core/block_svg.js';
 import './core/blockly.js';

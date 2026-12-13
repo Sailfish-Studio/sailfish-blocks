@@ -33,7 +33,11 @@ export interface WorkspaceLike {
   id: string;
   scale: number;
   options: WorkspaceOptionsLike;
+  rendered: boolean;
+  RTL: boolean;
   getParentSvg(): SVGElement;
+  getWidth(): number;
+  getBlockById(id: string | null | undefined): BlockLike | null;
   procedureReturnsEnabled?: boolean;
   getVariablesOfType(type: string): VariableLike[];
   deleteVariableById(id: string): void;
@@ -49,8 +53,10 @@ export interface WorkspaceLike {
 }
 
 export interface ConnectionLike {
+  type: number;
   targetBlock(): BlockLike | null;
   isConnected(): boolean;
+  connect(other: ConnectionLike): void;
   [key: string]: unknown;
 }
 
@@ -116,6 +122,7 @@ export interface FieldConstructorBase {
 
 export interface FieldLike {
   text_: string | null;
+  callValidator(value: unknown): unknown;
   getVariable(): VariableLike;
   setValue(value: unknown): void;
   getValue(): unknown;
@@ -173,5 +180,17 @@ export interface BlockLike {
   getRelativeToSurfaceXY(): {x: number; y: number};
   getHeightWidth(): {width: number; height: number};
   setIntersects(visible: boolean): void;
+  getParent(): BlockLike | null;
+  getInputWithBlock(block: BlockLike): {name: string; [key: string]: unknown} | null;
+  dispose(healStack?: boolean, opt_disable?: boolean): void;
+  unplug(opt_healStack?: boolean): void;
+  moveBy(x: number, y: number): void;
+  setCommentText(text: string | null): void;
+  setCollapsed(collapsed: boolean): void;
+  setDisabled(disabled: unknown): void;
+  domToMutation?(xml: Element | null): void;
+  mutator?: {setVisible(visible: boolean): void; [key: string]: unknown};
+  outputConnection: ConnectionLike | null;
+  previousConnection: ConnectionLike | null;
   [key: string]: unknown;
 }

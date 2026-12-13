@@ -25,7 +25,7 @@
 
 import Blockly from './blockly_namespace.ts';
 import type {WorkspaceLike} from './types.ts';
-import './variable_events.js';
+import './variable_events.ts';
 import '../closure-library/closure/goog/string/string.js';
 
 /**

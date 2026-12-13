@@ -80,7 +80,7 @@ import './core/trashcan.js';
 import './core/ui_events.js';
 import './core/ui_menu_utils.js';
 import './core/utils.js';
-import './core/variable_events.js';
+import './core/variable_events.ts';
 import './core/variable_map.js';
 import './core/variable_model.js';
 import './core/variables.js';

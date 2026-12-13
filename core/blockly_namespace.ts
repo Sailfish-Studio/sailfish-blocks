@@ -53,7 +53,7 @@ export interface ColoursApi {
   [key: string]: ColourValue;
 }
 
-import type {BlockLike, FieldLike} from './types.ts';
+import type {BlockLike, FieldLike, WorkspaceLike} from './types.ts';
 
 export interface FieldDropdownThis {
   sourceBlock_: BlockLike;
@@ -77,6 +77,7 @@ export interface EventInstanceBase {
   fromJson(json: Record<string, unknown>): void;
   run(forward: boolean): void;
   isNull(): boolean;
+  getEventWorkspace_(): WorkspaceLike;
   [key: string]: unknown;
 }
 
@@ -100,6 +101,9 @@ export interface EventsApi {
   UI: string;
   DRAG_OUTSIDE: string;
   END_DRAG: string;
+  VAR_CREATE: string;
+  VAR_DELETE: string;
+  VAR_RENAME: string;
   BlockChange: new (
     block: unknown,
     type: string,

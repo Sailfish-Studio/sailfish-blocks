@@ -29,7 +29,7 @@ import './block.js';
 import './comment.js';
 import './events.js';
 import './block_events.js';
-import './variable_events.js';
+import './variable_events.ts';
 import './flyout_button.js';
 import './flyout_extension_category_header.js';
 import './gesture.js';

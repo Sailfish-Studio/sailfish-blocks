@@ -24,7 +24,7 @@
  */
 
 import Blockly from './blockly_namespace.ts';
-import './variable_events.js';
+import './variable_events.ts';
 import './variable_model.ts';
 
 /**

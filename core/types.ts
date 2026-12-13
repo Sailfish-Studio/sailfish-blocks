@@ -21,6 +21,10 @@ export interface VariableMapLike {
 
 export interface VariableLike {
   name: string;
+  type: string;
+  isLocal?: boolean;
+  isCloud?: boolean;
+  workspace: WorkspaceLike;
   getId(): string;
   [key: string]: unknown;
 }
@@ -31,6 +35,14 @@ export interface WorkspaceLike {
   procedureReturnsEnabled?: boolean;
   getVariablesOfType(type: string): VariableLike[];
   deleteVariableById(id: string): void;
+  createVariable(
+    name: string,
+    type?: string,
+    id?: string,
+    isLocal?: boolean,
+    isCloud?: boolean
+  ): VariableLike;
+  renameVariableById(id: string, newName: string): void;
   [key: string]: unknown;
 }
 

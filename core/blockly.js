@@ -43,7 +43,7 @@ import './field_note.js';
 import './field_textinput.js';
 import './field_textinput_removable.js';
 import './field_textdropdown.js';
-import './field_number.js';
+import './field_number.ts';
 import './field_numberdropdown.js';
 import './field_matrix.js';
 import './field_variable.js';

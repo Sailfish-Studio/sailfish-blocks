@@ -23,8 +23,10 @@
  * @author tmickel@mit.edu (Tim Mickel)
  */
 
-import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.ts';
+import {defineClass, inherits} from './closure.ts';
+import type {FieldTextInputPrototype} from './blockly_namespace.ts';
+import type {FieldConstructorBase} from './types.ts';
 import './field_textinput.js';
 import './touch.js';
 import '../closure-library/closure/goog/math/math.js';
@@ -50,15 +52,57 @@ import '../closure-library/closure/goog/useragent/useragent.js';
  * @extends {Blockly.FieldTextInput}
  * @constructor
  */
-Blockly.FieldNumber = function(opt_value, opt_min, opt_max, opt_precision,
-    opt_validator) {
+export interface FieldNumberInstance extends FieldTextInputPrototype {
+  decimalAllowed_: boolean;
+  negativeAllowed_: boolean;
+  exponentialAllowed_: boolean;
+  getNumRestrictor(opt_min?: number | string, opt_max?: number | string,
+      opt_precision?: number | string): RegExp;
+  setConstraints_(opt_min?: number | string, opt_max?: number | string,
+      opt_precision?: number | string): void;
+  showNumPad_(): void;
+  position_(): void;
+  addButtons_(contentDiv: Element): void;
+  onHide_(): void;
+}
+
+interface FieldNumberConstructor extends FieldConstructorBase {
+  new (opt_value?: number | string, opt_min?: number | string,
+       opt_max?: number | string, opt_precision?: number | string,
+       opt_validator?: (value: unknown) => unknown): FieldNumberInstance;
+  prototype: FieldNumberInstance;
+  fromJson(options: Record<string, unknown>): FieldNumberInstance;
+  DROPDOWN_WIDTH: number;
+  NUMPAD_BUTTONS: string[];
+  NUMPAD_DELETE_ICON: string;
+  activeField_: FieldNumberInstance | null;
+  numPadButtonTouch(this: HTMLElement, e: Event): void;
+  numPadEraseButtonTouch(this: HTMLElement, e: Event): void;
+  updateDisplay_(newValue: string, newSelection: number): void;
+}
+
+const TextInputProto =
+    Blockly.FieldTextInput.prototype as unknown as FieldTextInputPrototype & {
+      constructor: {call(thisArg: unknown, text: string, validator?: unknown, restrictor?: unknown): void};
+    };
+
+/**
+ * Class for an editable number field.
+ */
+function FieldNumber(this: FieldNumberInstance, opt_value?: number | string,
+    opt_min?: number | string, opt_max?: number | string,
+    opt_precision?: number | string,
+    opt_validator?: (value: unknown) => unknown): void {
   var numRestrictor = this.getNumRestrictor(opt_min, opt_max, opt_precision);
-  opt_value = (opt_value && !isNaN(opt_value)) ? String(opt_value) : '0';
-  Blockly.FieldNumber.superClass_.constructor.call(
-      this, opt_value, opt_validator, numRestrictor);
+  var value = (opt_value && !isNaN(Number(opt_value))) ? String(opt_value) : '0';
+  TextInputProto.constructor.call(
+      this, value, opt_validator, numRestrictor);
   this.addArgType('number');
-};
-goog.inherits(Blockly.FieldNumber, Blockly.FieldTextInput);
+}
+
+const FieldNumberClass = defineClass<FieldNumberConstructor>(FieldNumber);
+inherits(FieldNumberClass, Blockly.FieldTextInput);
+Blockly.FieldNumber = FieldNumberClass;
 
 /**
  * Construct a FieldNumber from a JSON arg object.
@@ -68,9 +112,11 @@ goog.inherits(Blockly.FieldNumber, Blockly.FieldTextInput);
  * @package
  * @nocollapse
  */
-Blockly.FieldNumber.fromJson = function(options) {
-  return new Blockly.FieldNumber(options['value'],
-      options['min'], options['max'], options['precision']);
+FieldNumberClass.fromJson = function(options: Record<string, unknown>): FieldNumberInstance {
+  return new FieldNumberClass(options['value'] as number | string | undefined,
+      options['min'] as number | string | undefined,
+      options['max'] as number | string | undefined,
+      options['precision'] as number | string | undefined);
 };
 
 /**
@@ -78,7 +124,7 @@ Blockly.FieldNumber.fromJson = function(options) {
  * @type {number}
  * @const
  */
-Blockly.FieldNumber.DROPDOWN_WIDTH = 168;
+FieldNumberClass.DROPDOWN_WIDTH = 168;
 
 /**
  * Buttons for the num-pad, in order from the top left.
@@ -88,7 +134,7 @@ Blockly.FieldNumber.DROPDOWN_WIDTH = 168;
  * @const
  */
 // Calculator order
-Blockly.FieldNumber.NUMPAD_BUTTONS =
+FieldNumberClass.NUMPAD_BUTTONS =
     ['7', '8', '9', '4', '5', '6', '1', '2', '3', '.', '0', '-', ' '];
 
 /**
@@ -96,7 +142,7 @@ Blockly.FieldNumber.NUMPAD_BUTTONS =
  * @type {string}
  * @const
  */
-Blockly.FieldNumber.NUMPAD_DELETE_ICON = 'data:image/svg+xml;utf8,' +
+FieldNumberClass.NUMPAD_DELETE_ICON = 'data:image/svg+xml;utf8,' +
   '<svg ' +
   'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">' +
   '<path d="M28.89,11.45H16.79a2.86,2.86,0,0,0-2,.84L9.09,1' +
@@ -106,7 +152,7 @@ Blockly.FieldNumber.NUMPAD_DELETE_ICON = 'data:image/svg+xml;utf8,' +
   ',0,0,1-.71-0.3L23,21.41l-2.73,2.73a1,1,0,0,1-1.41,0,1,1,' +
   '0,0,1,0-1.41L21.59,20l-2.73-2.73a1,1,0,0,1,0-1.41,1,1,0,' +
   '0,1,1.41,0L23,18.59l2.73-2.73a1,1,0,1,1,1.42,1.41L24.42,20Z" fill="' +
-  Blockly.Colours.numPadText + '"/></svg>';
+  String(Blockly.Colours.numPadText ?? '') + '"/></svg>';
 
 /**
  * Currently active field during an edit.
@@ -114,7 +160,7 @@ Blockly.FieldNumber.NUMPAD_DELETE_ICON = 'data:image/svg+xml;utf8,' +
  * @type {?FieldNumber}
  * @private
  */
-Blockly.FieldNumber.activeField_ = null;
+FieldNumberClass.activeField_ = null;
 
 /**
  * Return an appropriate restrictor, depending on whether this FieldNumber
@@ -124,8 +170,9 @@ Blockly.FieldNumber.activeField_ = null;
  * @param {number|string|undefined} opt_precision Precision for value.
  * @return {!RegExp} Regular expression for this FieldNumber's restrictor.
  */
-Blockly.FieldNumber.prototype.getNumRestrictor = function(opt_min, opt_max,
-    opt_precision) {
+FieldNumberClass.prototype.getNumRestrictor = function(
+    this: FieldNumberInstance, opt_min?: number | string,
+    opt_max?: number | string, opt_precision?: number | string): RegExp {
   this.setConstraints_(opt_min, opt_max, opt_precision);
   var pattern = "[\\d]"; // Always allow digits.
   if (this.decimalAllowed_) {
@@ -146,13 +193,14 @@ Blockly.FieldNumber.prototype.getNumRestrictor = function(opt_min, opt_max,
  * @param {number=} opt_max Maximum number allowed.
  * @param {number=} opt_precision Step allowed between numbers
  */
-Blockly.FieldNumber.prototype.setConstraints_ = function(opt_min, opt_max,
-    opt_precision) {
+FieldNumberClass.prototype.setConstraints_ = function(
+    this: FieldNumberInstance, opt_min?: number | string,
+    opt_max?: number | string, opt_precision?: number | string): void {
   this.decimalAllowed_ = (typeof opt_precision == 'undefined') ||
-      isNaN(opt_precision) || (opt_precision == 0) ||
-      (Math.floor(opt_precision) != opt_precision);
-  this.negativeAllowed_ = (typeof opt_min == 'undefined') || isNaN(opt_min) ||
-      opt_min < 0;
+      isNaN(Number(opt_precision)) || (opt_precision == 0) ||
+      (Math.floor(Number(opt_precision)) != Number(opt_precision));
+  this.negativeAllowed_ = (typeof opt_min == 'undefined') ||
+      isNaN(Number(opt_min)) || Number(opt_min) < 0;
   this.exponentialAllowed_ = this.decimalAllowed_;
 };
 
@@ -161,11 +209,11 @@ Blockly.FieldNumber.prototype.setConstraints_ = function(opt_min, opt_max,
  * appropriate.
  * @private
  */
-Blockly.FieldNumber.prototype.showEditor_ = function() {
-  Blockly.FieldNumber.activeField_ = this;
+FieldNumberClass.prototype.showEditor_ = function(this: FieldNumberInstance): void {
+  FieldNumberClass.activeField_ = this;
   // Do not focus on mobile devices so we can show the num-pad
   var showNumPad = this.useTouchInteraction_;
-  Blockly.FieldNumber.superClass_.showEditor_.call(this, false, showNumPad);
+  TextInputProto.showEditor_.call(this, false, showNumPad);
 
   // Show a numeric keypad in the drop-down on touch
   if (showNumPad) {
@@ -177,7 +225,7 @@ Blockly.FieldNumber.prototype.showEditor_ = function() {
  * Show the number pad.
  * @private
  */
-Blockly.FieldNumber.prototype.showNumPad_ = function() {
+FieldNumberClass.prototype.showNumPad_ = function(this: FieldNumberInstance): void {
   // If there is an existing drop-down someone else owns, hide it immediately
   // and clear it.
   Blockly.DropDownDiv.hideWithoutAnimation();
@@ -192,9 +240,10 @@ Blockly.FieldNumber.prototype.showNumPad_ = function() {
   this.addButtons_(contentDiv);
 
   // Set colour and size of drop-down
-  Blockly.DropDownDiv.setColour(this.sourceBlock_.parentBlock_.getColour(),
-      this.sourceBlock_.getColourTertiary());
-  contentDiv.style.width = Blockly.FieldNumber.DROPDOWN_WIDTH + 'px';
+  Blockly.DropDownDiv.setColour(
+      this.sourceBlock_?.parentBlock_?.getColour() ?? '',
+      this.sourceBlock_?.getColourTertiary() ?? '');
+  contentDiv.style.width = FieldNumberClass.DROPDOWN_WIDTH + 'px';
 
   this.position_();
 };
@@ -203,11 +252,11 @@ Blockly.FieldNumber.prototype.showNumPad_ = function() {
  * Figure out where to place the drop-down, and move it there.
  * @private
  */
-Blockly.FieldNumber.prototype.position_ = function() {
+FieldNumberClass.prototype.position_ = function(this: FieldNumberInstance): void {
   // Calculate positioning for the drop-down
   // sourceBlock_ is the rendered shadow field input box
-  var scale = this.sourceBlock_.workspace.scale;
-  var bBox = this.sourceBlock_.getHeightWidth();
+  var scale = this.sourceBlock_?.workspace.scale ?? 1;
+  var bBox = this.sourceBlock_?.getHeightWidth() ?? {width: 0, height: 0};
   bBox.width *= scale;
   bBox.height *= scale;
   var position = this.getAbsoluteXY_();
@@ -219,7 +268,7 @@ Blockly.FieldNumber.prototype.position_ = function() {
   var secondaryY = position.y;
 
   Blockly.DropDownDiv.setBoundsElement(
-      this.sourceBlock_.workspace.getParentSvg().parentNode);
+      this.sourceBlock_?.workspace.getParentSvg().parentNode);
   Blockly.DropDownDiv.show(this, primaryX, primaryY, secondaryX, secondaryY,
       this.onHide_.bind(this));
 };
@@ -230,13 +279,18 @@ Blockly.FieldNumber.prototype.position_ = function() {
  * @param {Element} contentDiv The div for the numeric keypad.
  * @private
  */
-Blockly.FieldNumber.prototype.addButtons_ = function(contentDiv) {
-  var buttonColour = this.sourceBlock_.parentBlock_.getColour();
-  var buttonBorderColour = this.sourceBlock_.parentBlock_.getColourTertiary();
+FieldNumberClass.prototype.addButtons_ = function(
+    this: FieldNumberInstance, contentDiv: Element): void {
+  var buttonColour = this.sourceBlock_?.parentBlock_?.getColour() ?? '';
+  var buttonBorderColour = this.sourceBlock_?.parentBlock_?.getColourTertiary() ?? '';
 
   // Add numeric keypad buttons
-  var buttons = Blockly.FieldNumber.NUMPAD_BUTTONS;
-  for (var i = 0, buttonText; buttonText = buttons[i]; i++) {
+  var buttons = FieldNumberClass.NUMPAD_BUTTONS;
+  for (var i = 0; i < buttons.length; i++) {
+    var buttonText = buttons[i];
+    if (!buttonText) {
+      continue;
+    }
     var button = document.createElement('button');
     button.setAttribute('role', 'menuitem');
     button.setAttribute('class', 'blocklyNumPadButton');
@@ -246,7 +300,7 @@ Blockly.FieldNumber.prototype.addButtons_ = function(contentDiv) {
     button.title = buttonText;
     button.textContent = buttonText;
     Blockly.bindEvent_(button, 'mousedown', button,
-        Blockly.FieldNumber.numPadButtonTouch);
+        FieldNumberClass.numPadButtonTouch);
     if (buttonText == '.' && !this.decimalAllowed_) {
       // Don't show the decimal point for inputs that must be round numbers
       button.setAttribute('style', 'visibility: hidden');
@@ -269,11 +323,11 @@ Blockly.FieldNumber.prototype.addButtons_ = function(contentDiv) {
   eraseButton.title = 'Delete';
 
   var eraseImage = document.createElement('img');
-  eraseImage.src = Blockly.FieldNumber.NUMPAD_DELETE_ICON;
+  eraseImage.src = FieldNumberClass.NUMPAD_DELETE_ICON;
   eraseButton.appendChild(eraseImage);
 
   Blockly.bindEvent_(eraseButton, 'mousedown', null,
-      Blockly.FieldNumber.numPadEraseButtonTouch);
+      FieldNumberClass.numPadEraseButtonTouch);
   contentDiv.appendChild(eraseButton);
 };
 
@@ -282,21 +336,25 @@ Blockly.FieldNumber.prototype.addButtons_ = function(contentDiv) {
  * Determine what the user is inputting and update the text field appropriately.
  * @param {Event} e DOM event triggering the touch.
  */
-Blockly.FieldNumber.numPadButtonTouch = function(e) {
+FieldNumberClass.numPadButtonTouch = function(this: HTMLElement, e: Event): void {
   // String of the button (e.g., '7')
   var spliceValue = this.innerHTML;
   // Old value of the text field
-  var oldValue = Blockly.FieldTextInput.htmlInput_.value;
+  var htmlInput = Blockly.FieldTextInput.htmlInput_;
+  if (!htmlInput) {
+    return;
+  }
+  var oldValue = htmlInput.value;
   // Determine the selected portion of the text field
-  var selectionStart = Blockly.FieldTextInput.htmlInput_.selectionStart;
-  var selectionEnd = Blockly.FieldTextInput.htmlInput_.selectionEnd;
+  var selectionStart = htmlInput.selectionStart ?? 0;
+  var selectionEnd = htmlInput.selectionEnd ?? 0;
 
   // Splice in the new value
   var newValue = oldValue.slice(0, selectionStart) + spliceValue +
       oldValue.slice(selectionEnd);
 
   // Set new value and advance the cursor
-  Blockly.FieldNumber.updateDisplay_(newValue, selectionStart + spliceValue.length);
+  FieldNumberClass.updateDisplay_(newValue, selectionStart + spliceValue.length);
 
   // This is just a click.
   Blockly.Touch.clearTouchIdentifier();
@@ -310,12 +368,16 @@ Blockly.FieldNumber.numPadButtonTouch = function(e) {
  * Determine what the user is asking to erase, and erase it.
  * @param {Event} e DOM event triggering the touch.
  */
-Blockly.FieldNumber.numPadEraseButtonTouch = function(e) {
+FieldNumberClass.numPadEraseButtonTouch = function(this: HTMLElement, e: Event): void {
   // Old value of the text field
-  var oldValue = Blockly.FieldTextInput.htmlInput_.value;
+  var htmlInput = Blockly.FieldTextInput.htmlInput_;
+  if (!htmlInput) {
+    return;
+  }
+  var oldValue = htmlInput.value;
   // Determine what is selected to erase (if anything)
-  var selectionStart = Blockly.FieldTextInput.htmlInput_.selectionStart;
-  var selectionEnd = Blockly.FieldTextInput.htmlInput_.selectionEnd;
+  var selectionStart = htmlInput.selectionStart ?? 0;
+  var selectionEnd = htmlInput.selectionEnd ?? 0;
 
   // If selection is zero-length, shift start to the left 1 character
   if (selectionStart == selectionEnd) {
@@ -326,7 +388,7 @@ Blockly.FieldNumber.numPadEraseButtonTouch = function(e) {
   var newValue = oldValue.slice(0, selectionStart) +
       oldValue.slice(selectionEnd);
 
-  Blockly.FieldNumber.updateDisplay_(newValue, selectionStart);
+  FieldNumberClass.updateDisplay_(newValue, selectionStart);
 
   // This is just a click.
   Blockly.Touch.clearTouchIdentifier();
@@ -341,25 +403,31 @@ Blockly.FieldNumber.numPadEraseButtonTouch = function(e) {
  * @param {string} newSelection The new index to put the cursor
  * @private.
  */
-Blockly.FieldNumber.updateDisplay_ = function(newValue, newSelection) {
+FieldNumberClass.updateDisplay_ = function(newValue: string, newSelection: number): void {
   var htmlInput = Blockly.FieldTextInput.htmlInput_;
+  if (!htmlInput) {
+    return;
+  }
   // Updates the display. The actual setValue occurs when editing ends.
   htmlInput.value = newValue;
   // Resize and scroll the text field appropriately
-  Blockly.FieldNumber.superClass_.resizeEditor_.call(
-      Blockly.FieldNumber.activeField_);
+  var activeField = FieldNumberClass.activeField_;
+  if (!activeField) {
+    return;
+  }
+  TextInputProto.resizeEditor_.call(activeField);
   htmlInput.setSelectionRange(newSelection, newSelection);
   htmlInput.scrollLeft = htmlInput.scrollWidth;
-  Blockly.FieldNumber.activeField_.validate_();
+  activeField.validate_();
 };
 
 /**
  * Callback for when the drop-down is hidden.
  */
-Blockly.FieldNumber.prototype.onHide_ = function() {
+FieldNumberClass.prototype.onHide_ = function(this: FieldNumberInstance): void {
   // Clear accessibility properties
   Blockly.DropDownDiv.content_.removeAttribute('role');
   Blockly.DropDownDiv.content_.removeAttribute('aria-haspopup');
 };
 
-Blockly.Field.register('field_number', Blockly.FieldNumber);
+Blockly.Field.register('field_number', FieldNumberClass);

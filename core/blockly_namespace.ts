@@ -53,7 +53,26 @@ export interface ColoursApi {
   [key: string]: ColourValue;
 }
 
-import type {BlockLike, SvgElementWithTooltip, WorkspaceLike} from './types.ts';
+import type {BlockLike, FieldBaseInstance, SvgElementWithTooltip, WorkspaceLike} from './types.ts';
+
+export interface FieldTextInputPrototype extends FieldBaseInstance {
+  showEditor_(...args: unknown[]): void;
+  resizeEditor_(): void;
+  validate_(): void;
+  getAbsoluteXY_(): {x: number; y: number};
+  useTouchInteraction_: boolean;
+}
+
+export interface FieldTextInputConstructor {
+  new (...args: unknown[]): FieldTextInputPrototype;
+  prototype: FieldTextInputPrototype;
+  htmlInput_: HTMLInputElement | null;
+  superClass_?: FieldBaseInstance & {
+    constructor: {call(thisArg: unknown, ...args: unknown[]): void};
+  };
+  register(type: string, fieldClass: unknown): void;
+  [key: string]: unknown;
+}
 
 export interface FieldDropdownThis {
   sourceBlock_: BlockLike;
@@ -214,7 +233,7 @@ export interface BlocklyNamespace {
   utils: UtilsApi;
   Tooltip: TooltipApi;
   Field: import('./types.ts').FieldConstructorBase;
-  FieldTextInput: import('./types.ts').FieldConstructorBase;
+  FieldTextInput: FieldTextInputConstructor;
   BlockSvg: Record<string, unknown>;
   mainWorkspace: import('./types.ts').WorkspaceLike | null;
   bindEvent_(
@@ -237,6 +256,7 @@ export interface BlocklyNamespace {
     setColour(primary: string, tertiary: string): void;
     setCategory(category: unknown): void;
     setBoundsElement(bounds: unknown): void;
+    content_: HTMLElement;
     show(
       owner: unknown,
       primaryX: number,

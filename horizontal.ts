@@ -39,7 +39,7 @@ import './core/field_label.ts';
 import './core/field_label_serializable.js';
 import './core/field_matrix.js';
 import './core/field_note.js';
-import './core/field_number.js';
+import './core/field_number.ts';
 import './core/field_numberdropdown.js';
 import './core/field_textdropdown.js';
 import './core/field_textinput.js';

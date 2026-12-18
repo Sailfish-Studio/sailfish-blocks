@@ -34,7 +34,8 @@ import './msg.ts';
 Blockly.ScratchMsgs = Blockly.ScratchMsgs || {};
 
 /**
- * The object containing messages for all locales - loaded from msg/scratch_msgs.
+ * The message catalogs that have been loaded so far (English eagerly, the rest
+ * on demand via `msg/scratch_msgs.ts` + `Blockly.ScratchMsgs.loadLocale`).
  * @type {Object}
  */
 Blockly.ScratchMsgs.locales = {};

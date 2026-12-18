@@ -11,6 +11,8 @@ export interface ScratchMsgsApi {
   locales: Record<string, Record<string, string>>;
   currentLocale_: string;
   setLocale(locale: string): void;
+  /** Load the message catalog for a locale on demand (English is always loaded). */
+  loadLocale(locale: string): Promise<boolean>;
   translate(msgId: string, defaultMsg: string, useLocale?: string): string;
   [key: string]: unknown;
 }

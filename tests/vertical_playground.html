@@ -47,7 +47,13 @@
 
         match = location.search.match(/locale=([^&]+)/);
         var locale = match ? match[1] : 'en';
-        Blockly.ScratchMsgs.setLocale(locale);
+        if (locale === 'en') {
+          Blockly.ScratchMsgs.setLocale(locale);
+        } else {
+          Blockly.ScratchMsgs.loadLocale(locale).then(function () {
+            Blockly.ScratchMsgs.setLocale(locale);
+          });
+        }
         document.forms.options.elements.locale.value = locale;
 
         // Create main workspace.
@@ -284,7 +290,8 @@
         }
       }
 
-      function setLocale(locale) {
+      async function setLocale(locale) {
+        await Blockly.ScratchMsgs.loadLocale(locale);
         workspace.getFlyout().setRecyclingEnabled(false);
         var xml = Blockly.Xml.workspaceToDom(workspace);
         Blockly.ScratchMsgs.setLocale(locale);
